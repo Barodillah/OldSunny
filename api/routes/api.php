@@ -879,6 +879,54 @@ Route::delete('/portal/promos/{id}', [PromoController::class, 'destroy']);
 Route::post('/portal/promos/reorder', [PromoController::class, 'reorder']);
 Route::post('/portal/promos/reset', [PromoController::class, 'reset']);
 
+/*
+|--------------------------------------------------------------------------
+| Vehicle Sales & Warranty Activation Routes
+|--------------------------------------------------------------------------
+*/
+use App\Http\Controllers\VehicleSaleController;
+
+Route::get('/vehicle-sales', [VehicleSaleController::class, 'index']);
+Route::post('/vehicle-sales/check-duplicates', [VehicleSaleController::class, 'checkDuplicates']);
+Route::post('/vehicle-sales/import', [VehicleSaleController::class, 'importBatch']);
+Route::get('/vehicle-sales/{id}/logs', [VehicleSaleController::class, 'getLogs']);
+Route::post('/vehicle-sales/{id}/ai-insight', [VehicleSaleController::class, 'generateAiInsight']);
+Route::match(['put', 'patch'], '/vehicle-sales/{id}', [VehicleSaleController::class, 'update']);
+Route::delete('/vehicle-sales/{id}', [VehicleSaleController::class, 'destroy']);
+
+/*
+|--------------------------------------------------------------------------
+| Booking Service & Konsumen Booking Routes (Public, AI & Portal)
+|--------------------------------------------------------------------------
+*/
+use App\Http\Controllers\BookingServiceController;
+
+Route::get('/booking/check-nopol', [BookingServiceController::class, 'checkNopol']);
+Route::get('/booking/slots', [BookingServiceController::class, 'getSlots']);
+Route::post('/booking/submit', [BookingServiceController::class, 'submitPublicBooking']);
+
+Route::get('/portal/bookings', [BookingServiceController::class, 'indexBookings']);
+Route::post('/portal/bookings', [BookingServiceController::class, 'storeBooking']);
+Route::post('/portal/bookings/upload-kedatangan', [BookingServiceController::class, 'uploadKedatangan']);
+Route::get('/portal/bookings/{id}', [BookingServiceController::class, 'showBooking']);
+Route::post('/portal/bookings/{id}/ai-whatsapp', [BookingServiceController::class, 'generateBookingAiWhatsapp']);
+Route::match(['put', 'patch'], '/portal/bookings/{id}', [BookingServiceController::class, 'updateBooking']);
+Route::delete('/portal/bookings/{id}', [BookingServiceController::class, 'destroyBooking']);
+
+Route::get('/portal/konsumen-bookings', [BookingServiceController::class, 'indexKonsumen']);
+Route::post('/portal/konsumen-bookings', [BookingServiceController::class, 'storeKonsumen']);
+Route::post('/portal/konsumen-bookings/upload-stnk', [BookingServiceController::class, 'uploadStnk']);
+Route::get('/portal/konsumen-bookings/{id}', [BookingServiceController::class, 'showKonsumen']);
+Route::match(['put', 'patch'], '/portal/konsumen-bookings/{id}', [BookingServiceController::class, 'updateKonsumen']);
+
+Route::get('/portal/whatsapp', [BookingServiceController::class, 'whatsappIndex']);
+Route::get('/portal/whatsapp/counts', [BookingServiceController::class, 'whatsappCounts']);
+Route::match(['put', 'post'], '/portal/whatsapp/action', [BookingServiceController::class, 'whatsappAction']);
+Route::post('/portal/whatsapp/upload-bpkb', [BookingServiceController::class, 'uploadBpkbReady']);
+Route::post('/portal/whatsapp/guess-gender', [BookingServiceController::class, 'guessGenderApi']);
+
+
+
 
 
 

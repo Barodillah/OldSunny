@@ -12,15 +12,36 @@ import { RiCarLine, RiCustomerService2Line } from 'react-icons/ri'
 import SimulasiKreditModal from './SimulasiKreditModal'
 import { openSunnyChat } from '../utils/sunnySessionStorage.js'
 
+const HERO_BG_VIDEO_URL = 'https://bewhy.id/wp-content/uploads/asset_6ad1ee0c638789.59406921.mp4'
+
 export default function HeroSection({ onSelectService, onSelectEmergency, onSelectTrust, onSelectSunny }) {
   const navigate = useNavigate()
   const heroRef = useRef(null)
   const titleRef = useRef(null)
   const fanRef = useRef(null)
   const ctaRef = useRef(null)
+  const videoRef = useRef(null)
   const [hoveredCard, setHoveredCard] = useState(null)
+  const [isVideoReady, setIsVideoReady] = useState(false)
   const [activeDeckIndex, setActiveDeckIndex] = useState(0)
   const [isSimulasiModalOpen, setIsSimulasiModalOpen] = useState(false)
+
+  const handleVideoReady = () => {
+    const vid = videoRef.current
+    if (!vid) return
+    const playPromise = vid.play()
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          setIsVideoReady(true)
+        })
+        .catch(() => {
+          setIsVideoReady(true)
+        })
+    } else {
+      setIsVideoReady(true)
+    }
+  }
 
   const handleDeckScroll = (e) => {
     const el = e.currentTarget
@@ -123,8 +144,38 @@ export default function HeroSection({ onSelectService, onSelectEmergency, onSele
     return () => ctx.revert()
   }, [])
 
+  const hasMediaBg = isVideoReady || Boolean(hoveredCard)
+
   return (
-    <section ref={heroRef} className="fullscreen-hero-section" id="hero">
+    <section
+      ref={heroRef}
+      className={`fullscreen-hero-section ${hasMediaBg ? 'has-media-bg' : ''}`}
+      id="hero"
+    >
+      {/* Background Video & Hovered Card Photo Stage */}
+      <div className="hero-bg-stage" aria-hidden="true">
+        <video
+          ref={videoRef}
+          className={`hero-bg-video ${isVideoReady && !hoveredCard ? 'is-visible' : ''}`}
+          src={HERO_BG_VIDEO_URL}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onCanPlayThrough={handleVideoReady}
+        />
+
+        {fannedCards.map((card) => (
+          <div
+            key={card.id}
+            className={`hero-bg-photo ${hoveredCard === card.id ? 'is-visible' : ''}`}
+            style={{ backgroundImage: `url(${card.imageUrl})` }}
+          />
+        ))}
+
+        <div className={`hero-bg-scrim ${hasMediaBg ? 'is-visible' : ''}`} />
+      </div>
+
       <div className="fullscreen-hero-content">
         {/* Main Centered Headline */}
         <div ref={titleRef} className="reference-hero-header">

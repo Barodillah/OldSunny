@@ -108,7 +108,18 @@ class AiAssistantController extends Controller
                             }
                         }
                     }
+                    if (empty($existingLead->customer_nopol) && preg_match('/\b([A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{1,3})\b/i', $lastUserMsg, $npMatch)) {
+                        $existingLead->customer_nopol = \App\Models\KonsumenBooking::formatNopol($npMatch[1]);
+                    }
+                    if ($existingLead->type === 'prospect' && preg_match('/\b(booking|servis|service|bengkel|ganti oli)\b/i', $lastUserMsg)) {
+                        $existingLead->type = 'booking';
+                    }
                     $existingLead->save();
+                    try {
+                        \App\Http\Controllers\BookingServiceController::syncFromAiLead($existingLead);
+                    } catch (\Throwable $e) {
+                        // ignore sync error
+                    }
                     $result['saved_lead'] = [
                         'id' => $existingLead->id,
                         'type' => $existingLead->type,

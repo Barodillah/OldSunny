@@ -13,11 +13,12 @@ import {
   HiOutlineClipboardDocumentList,
   HiOutlineChevronDown,
   HiOutlineUserGroup,
-  HiOutlineChartBarSquare,
   HiOutlineBookOpen,
   HiOutlineNewspaper,
-  HiOutlineClock
+  HiOutlineClock,
+  HiOutlineWrenchScrewdriver
 } from 'react-icons/hi2'
+import { RiCarLine, RiWhatsappLine } from 'react-icons/ri'
 import './PortalLayout.css'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost/OldSunny/api/public/api'
@@ -102,6 +103,39 @@ export default function PortalLayout() {
     }
   }, [fetchLeadCounts])
 
+  const [waFollowupCount, setWaFollowupCount] = useState(0)
+
+  const fetchWaCounts = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/portal/whatsapp/counts`, {
+        headers: { Accept: 'application/json' }
+      })
+      if (res.ok) {
+        const json = await res.json()
+        if (json.success && json.counts) {
+          setWaFollowupCount(Number(json.counts.total || 0))
+        }
+      }
+    } catch {
+      // Silently catch network error
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWaCounts()
+    const timer = setInterval(fetchWaCounts, 25000)
+
+    const handleWaUpdated = () => {
+      fetchWaCounts()
+    }
+    window.addEventListener('wa-followup-updated', handleWaUpdated)
+
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('wa-followup-updated', handleWaUpdated)
+    }
+  }, [fetchWaCounts])
+
   // Health check database connection
   useEffect(() => {
     let isMounted = true
@@ -148,6 +182,12 @@ export default function PortalLayout() {
   const isKnowledgeActive = location.pathname.startsWith('/portal/knowledge')
   const [isKnowledgeSubmenuOpen, setIsKnowledgeSubmenuOpen] = useState(false)
 
+  const isSalesActive = location.pathname.startsWith('/portal/sales') || location.pathname === '/portal/sales-rate'
+  const [isSalesSubmenuOpen, setIsSalesSubmenuOpen] = useState(false)
+
+  const isBookingActive = location.pathname.startsWith('/portal/booking')
+  const [isBookingSubmenuOpen, setIsBookingSubmenuOpen] = useState(false)
+
   // Auto-close leads submenu when navigating away from portal leads
   useEffect(() => {
     if (location.pathname.startsWith('/portal/leads')) {
@@ -175,6 +215,28 @@ export default function PortalLayout() {
     }
   }, [location.pathname])
 
+  // Auto-close sales submenu when navigating away from portal sales
+  useEffect(() => {
+    if (location.pathname.startsWith('/portal/sales') || location.pathname === '/portal/sales-rate') {
+      setIsSalesSubmenuOpen(true)
+    } else {
+      setIsSalesSubmenuOpen(false)
+    }
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/portal/booking')) {
+      setIsBookingSubmenuOpen(true)
+    } else {
+      setIsBookingSubmenuOpen(false)
+    }
+  }, [location.pathname])
+
+  const BOOKING_SUBMENU = [
+    { label: 'Data Booking', path: '/portal/booking/data' },
+    { label: 'Konsumen Booking', path: '/portal/booking/konsumen' },
+  ]
+
   const LEAD_SUBMENU = [
     { label: 'Semua Lead', path: '/portal/leads', type: null },
     { label: 'Booking Servis', path: '/portal/leads?type=booking', type: 'booking' },
@@ -189,6 +251,13 @@ export default function PortalLayout() {
     { label: 'Struktur Organisasi', path: '/portal/employees/organization' },
     { label: 'Sales', path: '/portal/employees/sales' },
     { label: 'Non aktif', path: '/portal/employees/inactive' },
+  ]
+
+  const SALES_SUBMENU = [
+    { label: 'Cek Aktifasi Garansi', path: '/portal/sales/warranty-activation' },
+    { label: 'Sales Survey', path: '/portal/sales/survey' },
+    { label: 'NPS & SSI', path: '/portal/sales/nps-ssi' },
+    { label: 'Sales Rate', path: '/portal/sales-rate' },
   ]
 
   const PUBLIC_KNOWLEDGE_SUBMENU = [
@@ -224,7 +293,13 @@ export default function PortalLayout() {
     if (location.pathname.includes('/articles/create')) return 'Tulis Artikel Baru'
     if (location.pathname.includes('/articles/edit')) return 'Edit Artikel'
     if (location.pathname.includes('/articles')) return 'Manajemen Artikel & Berita'
-    if (location.pathname.includes('/sales-rate')) return 'Sales Rate & Kinerja Sales'
+    if (location.pathname.includes('/sales/warranty-activation')) return 'Penjualan - Cek Aktifasi Garansi'
+    if (location.pathname.includes('/sales/survey')) return 'Penjualan - Sales Survey'
+    if (location.pathname.includes('/sales/nps-ssi')) return 'Penjualan - NPS & SSI'
+    if (location.pathname.includes('/sales-rate') || location.pathname.includes('/sales/sales-rate')) return 'Sales Rate & Kinerja Sales'
+    if (location.pathname.includes('/booking/data')) return 'Booking Service - Data Booking'
+    if (location.pathname.includes('/booking/konsumen')) return 'Booking Service - Konsumen Booking'
+    if (location.pathname.includes('/whatsapp')) return 'Panel Whatsapp Follow-Up'
     if (location.pathname.includes('/leads')) return 'Manajemen Leads (Sunny AI)'
     if (location.pathname.includes('/users')) return 'Manajemen Pengguna'
     if (location.pathname.includes('/chat-history')) return 'Riwayat Chat (Sunny AI)'
@@ -297,6 +372,48 @@ export default function PortalLayout() {
                   <HiOutlineChatBubbleLeftRight size={19} className="nav-item-icon" />
                   <span>Chat History</span>
                 </NavLink>
+              </li>
+
+              {/* Booking Service Dropdown Submenu */}
+              <li className={`portal-nav-group ${isBookingActive ? 'has-active-child' : ''}`}>
+                <button
+                  type="button"
+                  className={`portal-nav-parent-row ${isBookingActive ? 'is-active' : ''}`}
+                  onClick={() => setIsBookingSubmenuOpen(prev => !prev)}
+                  aria-expanded={isBookingSubmenuOpen}
+                  aria-label="Buka atau Tutup Submenu Booking Service"
+                >
+                  <div className="portal-nav-parent-label">
+                    <HiOutlineWrenchScrewdriver size={19} className="nav-item-icon" />
+                    <span>Booking Service</span>
+                  </div>
+
+                  <div className="portal-nav-parent-actions">
+                    <span className={`portal-nav-toggle-icon ${isBookingSubmenuOpen ? 'is-open' : ''}`}>
+                      <HiOutlineChevronDown size={14} />
+                    </span>
+                  </div>
+                </button>
+
+                {isBookingSubmenuOpen && (
+                  <ul className="portal-subnav-list">
+                    {BOOKING_SUBMENU.map((sub) => {
+                      const isSubActive = location.pathname === sub.path
+                      return (
+                        <li key={sub.path}>
+                          <Link
+                            to={sub.path}
+                            className={`portal-subnav-item ${isSubActive ? 'is-active' : ''}`}
+                            onClick={() => setIsMobileSidebarOpen(false)}
+                          >
+                            <span className="subnav-dot" />
+                            <span className="subnav-label-text">{sub.label}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
               </li>
 
               {/* Leads Dropdown Submenu (Toggle only, no direct page navigation) */}
@@ -458,15 +575,65 @@ export default function PortalLayout() {
                 </NavLink>
               </li>
 
-              {/* Sales Rate */}
+              {/* Penjualan Dropdown Submenu */}
+              <li className={`portal-nav-group ${isSalesActive ? 'has-active-child' : ''}`}>
+                <button
+                  type="button"
+                  className={`portal-nav-parent-row ${isSalesActive ? 'is-active' : ''}`}
+                  onClick={() => setIsSalesSubmenuOpen(prev => !prev)}
+                  aria-expanded={isSalesSubmenuOpen}
+                  aria-label="Buka atau Tutup Submenu Penjualan"
+                >
+                  <div className="portal-nav-parent-label">
+                    <RiCarLine size={19} className="nav-item-icon" />
+                    <span>Penjualan</span>
+                  </div>
+
+                  <span className={`portal-nav-toggle-icon ${isSalesSubmenuOpen ? 'is-open' : ''}`}>
+                    <HiOutlineChevronDown size={14} />
+                  </span>
+                </button>
+
+                {isSalesSubmenuOpen && (
+                  <ul className="portal-subnav-list">
+                    {SALES_SUBMENU.map((sub) => {
+                      const isSubActive = location.pathname === sub.path
+
+                      return (
+                        <li key={sub.path}>
+                          <Link
+                            to={sub.path}
+                            className={`portal-subnav-item ${isSubActive ? 'is-active' : ''}`}
+                            onClick={() => setIsMobileSidebarOpen(false)}
+                          >
+                            <span className="subnav-indicator-dot" />
+                            <span className="subnav-item-label">{sub.label}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </li>
+
+              {/* Panel Whatsapp (Single Nav Link after Penjualan) */}
               <li>
                 <NavLink
-                  to="/portal/sales-rate"
-                  className={({ isActive }) => `portal-nav-item ${isActive ? 'is-active' : ''}`}
+                  to="/portal/whatsapp"
+                  className={({ isActive }) => `portal-nav-item ${isActive || location.pathname.startsWith('/portal/whatsapp') ? 'is-active' : ''}`}
                   onClick={() => setIsMobileSidebarOpen(false)}
                 >
-                  <HiOutlineChartBarSquare size={19} className="nav-item-icon" />
-                  <span>Sales Rate</span>
+                  <RiWhatsappLine size={19} className="nav-item-icon" />
+                  <span style={{ flex: 1 }}>Panel Whatsapp</span>
+                  {waFollowupCount > 0 && (
+                    <span
+                      className="portal-nav-badge-count"
+                      style={{ marginLeft: 'auto' }}
+                      title={`${waFollowupCount} antrean WhatsApp perlu ditindaklanjuti`}
+                    >
+                      {waFollowupCount > 99 ? '99+' : waFollowupCount}
+                    </span>
+                  )}
                 </NavLink>
               </li>
 

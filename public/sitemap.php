@@ -111,7 +111,7 @@ if (empty($articles)) {
 }
 
 header('Content-Type: application/xml; charset=UTF-8');
-header('X-Robots-Tag: noindex');
+header('X-Robots-Tag: index, follow');
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>

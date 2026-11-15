@@ -9,6 +9,23 @@ import {
 import GlobalSearchModal from './GlobalSearchModal.jsx'
 import { openChatHistoryModal, openSunnyChat, openSecurityWarningDrawer } from '../utils/sunnySessionStorage.js'
 
+const BRAND_LOGOS = [
+  {
+    src: 'https://cssunmotor.com/wp-content/uploads/url_6ae03aca9c4102.54906789.webp',
+    fallback: '/logo-brand.webp',
+    alt: 'Sun Margahayu Brand Logo',
+    label: 'Sunny'
+  },
+  {
+    src: 'https://cssunmotor.com/wp-content/uploads/asset_6afa20db696939.35076412.png',
+    fallback: '/logo-brand.webp',
+    alt: 'Mitsubishi Margahayu Brand Logo',
+    label: 'Mitsubishi Margahayu'
+  }
+]
+
+const BRAND_LOOP_SLIDES = [...BRAND_LOGOS, BRAND_LOGOS[0]]
+
 const NAV_MEGA_MENUS = {
   hospitality: {
     id: 'hospitality',
@@ -139,6 +156,26 @@ export default function Navbar({ onOpenEmergency }) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [activeMegaMenu, setActiveMegaMenu] = useState(null)
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false)
+  const [slideStep, setSlideStep] = useState(0)
+  const [isInstantReset, setIsInstantReset] = useState(false)
+
+  useEffect(() => {
+    const logoTimer = setInterval(() => {
+      setIsInstantReset(false)
+      setSlideStep((prev) => (prev >= BRAND_LOGOS.length ? 1 : prev + 1))
+    }, 3500)
+    return () => clearInterval(logoTimer)
+  }, [])
+
+  useEffect(() => {
+    if (slideStep === BRAND_LOGOS.length) {
+      const resetTimer = setTimeout(() => {
+        setIsInstantReset(true)
+        setSlideStep(0)
+      }, 660)
+      return () => clearTimeout(resetTimer)
+    }
+  }, [slideStep])
 
   // Global Ctrl + K / Cmd + K keyboard shortcut & custom event to open search modal
   useEffect(() => {
@@ -319,17 +356,25 @@ export default function Navbar({ onOpenEmergency }) {
       onMouseLeave={handleMenuHoverLeave}
     >
       <div className="minimal-header-container">
-        {/* Brand Logo with supplied image */}
+        {/* Brand Logo with continuous upward loop animation */}
         <Link to="/" className="minimal-brand" onClick={() => scrollToSection('hero')}>
-          <img
-            src="https://cssunmotor.com/wp-content/uploads/url_6ae03aca9c4102.54906789.webp"
-            onError={(e) => {
-              e.currentTarget.src = '/logo-brand.webp'
-            }}
-            alt="Sun Margahayu Brand Logo"
-            className="brand-logo-img"
-          />
-          <span className="minimal-brand-name">Sunny</span>
+          <div className="brand-logo-slider">
+            <div className={`brand-logo-track is-slide-${slideStep} ${isInstantReset ? 'is-instant' : ''}`}>
+              {BRAND_LOOP_SLIDES.map((logo, idx) => (
+                <div className="brand-logo-slide" key={idx}>
+                  <img
+                    src={logo.src}
+                    onError={(e) => {
+                      e.currentTarget.src = logo.fallback
+                    }}
+                    alt={logo.alt}
+                    className="brand-logo-img"
+                  />
+                  <span className="minimal-brand-name">{logo.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </Link>
 
         {/* Center / Right Links: Mega Menu Navigation (Desktop) */}

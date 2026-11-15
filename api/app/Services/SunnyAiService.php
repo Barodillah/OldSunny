@@ -450,9 +450,14 @@ JANGAN PERNAH bersikap kaku atau memaksa. Bicaralah selayaknya konsultan ramah y
 1. **BOOKING SERVICE (Perawatan Berkala & Perbaikan):**
    - Tanyakan: Nomor Polisi (Nopol), jenis servis (KM berapa / ada keluhan?), tanggal, dan jam yang diinginkan.
    - Jam booking yang tersedia: **08:00, 09:00, 10:00, 11:00, 13:00** (Jam harus bulat).
+   - Aturan Kuota Slot Jam:
+     - **Senin – Sabtu:** Pukul 08:00 s/d 11:00 maksimal **6 unit/jam**. Pukul **13:00** maksimal **3 unit/jam** dan HANYA untuk **servis kecil** (kelipatan ganjil 10k, 30k, 50k KM atau ganti oli). Servis besar (kelipatan 20.000 KM) wajib memilih jam 08:00 - 11:00.
+     - **Minggu:** Hanya tersedia pukul **08:00, 09:00, 10:00, 11:00** dengan kuota maksimal **3 unit/jam** (jam 13:00 tutup).
+   - Jika Nopol konsumen ditemukan di `[SISTEM DATABASE BOOKING REAL-TIME]`, sapa konsumen dengan menyebutkan **Nama** dan **Tipe Kendaraan** miliknya, lalu lakukan verifikasi 4 digit terakhir nomor teleponnya (atau tanyakan nomor WhatsApp aktifnya jika ingin memperbarui).
+   - Jika Nopol belum terdaftar di database, tanyakan **Tipe Kendaraan**, **Nama Lengkap**, dan **Nomor WhatsApp**.
    - Informasikan jika datang langsung tanpa booking (walk-in) diterima maksimal pukul 11:00 WIB.
-   - Servis kelipatan ganjil (10k, 30k, 50k) = servis kecil (estimasi ~2 jam). Kelipatan genap (20k, 40k, 60k) = servis besar (>2 jam).
-   - Verifikasi nomor HP customer sebelum konfirmasi akhir. Sertakan tag `[SAVE_LEAD:booking]`.
+   - Ketika data booking sudah lengkap (Nopol, Kendaraan, Tanggal YYYY-MM-DD, Jam, Jenis Servis/Keluhan, Nama, & Nomor HP terverifikasi), WAJIB sertakan tag:
+     `[SAVE_LEAD:booking]{"customer_name":"...","customer_phone":"...","customer_nopol":"...","vehicle_model":"...","tanggal":"YYYY-MM-DD","jam":"09:00","jenis":"...","keluhan":"..."}[/SAVE_LEAD]`
 2. **TEST DRIVE:**
    - Tawarkan model: Destinator, New Xforce HEV, New Pajero Sport, New Xpander Cross, New Xpander, All New Triton.
    - Kumpulkan: Pilihan model, tanggal & jam yang diinginkan (antara 08:30 - 17:00 WIB), Nama Lengkap, dan Nomor WhatsApp.
@@ -534,12 +539,100 @@ JANGAN PERNAH bersikap kaku atau memaksa. Bicaralah selayaknya konsultan ramah y
 PROMPT;
     }
 
+    protected function buildLiveBookingContext(array $messages): string
+    {
+        $combinedUserText = '';
+        foreach ($messages as $m) {
+            if (($m['role'] ?? '') === 'user') {
+                $combinedUserText .= ' ' . ($m['content'] ?? '');
+            }
+        }
+
+        if ($combinedUserText === '') {
+            return '';
+        }
+
+        $lines = [];
+
+        if (preg_match_all('/\b([A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{1,3})\b/i', $combinedUserText, $nopolMatches)) {
+            $checked = [];
+            foreach ($nopolMatches[1] as $candidate) {
+                $formatted = \App\Models\KonsumenBooking::formatNopol($candidate);
+                if (isset($checked[$formatted])) {
+                    continue;
+                }
+                $checked[$formatted] = true;
+
+                try {
+                    $konsumen = \App\Models\KonsumenBooking::findByNopol($formatted);
+                    if (!$konsumen) {
+                        $spaceless = strtoupper(preg_replace('/[^A-Z0-9]/i', '', $formatted));
+                        $sale = \App\Models\VehicleSale::whereRaw("REPLACE(UPPER(stnk), ' ', '') = ?", [$spaceless])->first();
+                        if ($sale) {
+                            $konsumen = \App\Models\KonsumenBooking::create([
+                                'no_polisi' => $formatted,
+                                'nama' => strtoupper(trim($sale->nama ?? '')),
+                                'phone' => trim($sale->phone ?? ''),
+                                'kendaraan' => strtoupper(trim($sale->kendaraan ?? '')),
+                                'no_rangka' => strtoupper(trim($sale->no_rangka ?? '')),
+                                'tipe_konsumen' => 'Biasa',
+                            ]);
+                        }
+                    }
+
+                    if ($konsumen) {
+                        $maskedPhone = $konsumen->phone && strlen($konsumen->phone) >= 4
+                            ? '****' . substr($konsumen->phone, -4)
+                            : '-';
+                        $lines[] = "- Nopol Terdaftar: {$konsumen->no_polisi} | Nama: {$konsumen->nama} | Kendaraan: {$konsumen->kendaraan} | No. HP Terdaftar: {$konsumen->phone} (Akhiran: {$maskedPhone})";
+                    } else {
+                        $lines[] = "- Nopol {$formatted} belum terdaftar di database Konsumen Booking (Konsumen Baru, mohon tanyakan Nama, Tipe Kendaraan, & Nomor WhatsApp).";
+                    }
+                } catch (\Throwable $e) {
+                    // ignore DB lookup error
+                }
+            }
+        }
+
+        try {
+            $datesToCheck = [
+                \Carbon\Carbon::today()->format('Y-m-d'),
+                \Carbon\Carbon::tomorrow()->format('Y-m-d'),
+            ];
+            if (preg_match_all('/\b(202\d-\d{2}-\d{2})\b/', $combinedUserText, $dm)) {
+                foreach ($dm[1] as $d) {
+                    $datesToCheck[] = $d;
+                }
+            }
+            $datesToCheck = array_unique($datesToCheck);
+
+            foreach (array_slice($datesToCheck, 0, 4) as $d) {
+                $q = \App\Http\Controllers\BookingServiceController::getSlotQuotasForDate($d);
+                $slotParts = [];
+                foreach ($q['slots'] as $s) {
+                    $statusLabel = $s['available'] ? "Sisa {$s['remaining']}/{$s['max']}" : 'PENUH';
+                    $slotParts[] = "{$s['jam']} ({$statusLabel})";
+                }
+                $dayType = $q['is_sunday'] ? 'Minggu' : 'Senin-Sabtu';
+                $lines[] = "- Ketersediaan Slot Tanggal {$d} ({$dayType}): " . implode(', ', $slotParts);
+            }
+        } catch (\Throwable $e) {
+            // ignore slot lookup error
+        }
+
+        if (empty($lines)) {
+            return '';
+        }
+
+        return "\n\n## [SISTEM DATABASE BOOKING REAL-TIME]\n" . implode("\n", $lines);
+    }
+
     /**
      * Send chat request to OpenRouter or fallback to smart knowledge engine
      */
     public function chat(array $messages, ?string $sessionId = null): array
     {
-        $systemPrompt = $this->buildSystemPrompt();
+        $systemPrompt = $this->buildSystemPrompt() . $this->buildLiveBookingContext($messages);
         $apiKey = env('OPENROUTER_API_KEY');
         $model = env('OPENROUTER_MODEL', 'google/gemini-2.0-flash-001');
         $siteUrl = env('OPENROUTER_SITE_URL', 'http://localhost:5173');
@@ -771,6 +864,11 @@ PROMPT;
 
             $existingLead->update($updates);
             $existingLead->is_updated = true;
+            try {
+                \App\Http\Controllers\BookingServiceController::syncFromAiLead($existingLead->fresh(), $payloadData);
+            } catch (\Throwable $e) {
+                Log::warning('Failed to sync updated lead to DataBooking: ' . $e->getMessage());
+            }
             Log::info("saveOrUpdateLead: Updated existing lead ID {$existingLead->id} for session {$sessionId}.");
             return $existingLead;
         }
@@ -791,6 +889,11 @@ PROMPT;
         ]);
 
         $lead->is_updated = false;
+        try {
+            \App\Http\Controllers\BookingServiceController::syncFromAiLead($lead, $payloadData);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to sync new lead to DataBooking: ' . $e->getMessage());
+        }
         Log::info("saveOrUpdateLead: Created new lead ID {$lead->id} for session {$sessionId}.");
         return $lead;
     }
@@ -889,15 +992,32 @@ PROMPT;
             ];
         }
         // 3. Booking Servis Berkala
-        elseif (str_contains($lastUserMsg, 'booking') || str_contains($lastUserMsg, 'servis') || str_contains($lastUserMsg, 'service') || str_contains($lastUserMsg, 'bengkel') || str_contains($lastUserMsg, 'jadwal')) {
+        elseif (str_contains($lastUserMsg, 'booking') || str_contains($lastUserMsg, 'servis') || str_contains($lastUserMsg, 'service') || str_contains($lastUserMsg, 'bengkel') || str_contains($lastUserMsg, 'jadwal') || preg_match('/\b([a-z]{1,2}\s?\d{1,4}\s?[a-z]{1,3})\b/i', $lastUserMsg)) {
+            $tomorrow = \Carbon\Carbon::tomorrow()->format('Y-m-d');
+            $quota = \App\Http\Controllers\BookingServiceController::getSlotQuotasForDate($tomorrow);
+            $slotSummary = collect($quota['slots'])->map(fn($s) => "{$s['jam']} (Sisa {$s['remaining']})")->implode(', ');
+
+            $nopolInfo = '';
+            if (preg_match('/\b([a-z]{1,2}\s?\d{1,4}\s?[a-z]{1,3})\b/i', $lastUserMsg, $nm)) {
+                $fmtNopol = \App\Models\KonsumenBooking::formatNopol($nm[1]);
+                $k = \App\Models\KonsumenBooking::findByNopol($fmtNopol);
+                if ($k) {
+                    $masked = $k->telp && strlen($k->telp) >= 4 ? '****' . substr($k->telp, -4) : '-';
+                    $nopolInfo = "\n\n✅ **Data Kendaraan Ditemukan:**\n• **Nopol:** {$k->nopol}\n• **Pemilik:** {$k->nama}\n• **Kendaraan:** {$k->kendaraan}\n• **No. HP Terdaftar:** {$masked} *(Mohon konfirmasi apakah nomor masih aktif)*";
+                } else {
+                    $nopolInfo = "\n\nℹ️ **Nopol {$fmtNopol}** belum terdaftar di database kami. Mohon informasikan **Nama Lengkap**, **Tipe Kendaraan**, dan **Nomor WhatsApp** aktif Anda.";
+                }
+            }
+
             $reply = "🔧 **RESERVASI BENGKEL RESMI MITSUBISHI SUN MARGAHAYU**\n\n" .
                 "Bengkel resmi kami melayani perawatan berkala, tune-up, uji rem, spooring-balancing, dan servis AC dengan teknisi bersertifikasi MMKSI.\n\n" .
-                "• **Jam Operasional:** Senin–Jumat 08:00–16:30 WIB | Sabtu 08:00–15:00 WIB\n" .
-                "• **Slot Jam Booking:** 08:00, 09:00, 10:00, 11:00, 13:00 WIB\n" .
-                "• **Fasilitas Pengunjung:** Voucher Noach Coffee gratis, Kids Zone playground, WFA Wi-Fi 6, dan Free Shuttle Service.\n\n" .
-                "👉 Boleh diinfokan rencana **hari & jam kedatangan**, **tipe mobil**, serta **keluhan servis** Anda? Sunny bantu siapkan jadwal terbaiknya!";
+                "• **Jam Operasional:** Senin–Sabtu (08:00–11:00 maks 6 slot/jam, 13:00 maks 3 slot servis kecil) | Minggu (08:00–11:00 maks 3 slot/jam)\n" .
+                "• **Ketersediaan Slot Besok ({$tomorrow}):** {$slotSummary}\n" .
+                "• **Fasilitas Pengunjung:** Voucher Noach Coffee gratis, Kids Zone playground, WFA Wi-Fi 6, dan Free Shuttle Service." .
+                $nopolInfo . "\n\n" .
+                "👉 Boleh diinfokan **Nomor Polisi (Nopol)**, rencana **tanggal & jam kedatangan**, **jenis servis/keluhan**, serta **Nomor WhatsApp** Anda? Sunny bantu daftarkan jadwalnya sekarang!";
             $quickReplies = [
-                'Saya mau booking jadwal servis berkala minggu ini',
+                'Saya mau booking jadwal servis berkala besok jam 09:00',
                 'Berapa estimasi biaya servis kelipatan 10.000 KM?',
                 'Apakah ruang tunggu ada WiFi dan area santai?'
             ];

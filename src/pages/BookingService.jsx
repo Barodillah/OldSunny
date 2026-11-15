@@ -289,23 +289,26 @@ export default function BookingService() {
       const timeoutId = setTimeout(() => controller.abort(), 3500)
 
       try {
-        const response = await fetch(`https://csdwindo.com/api-book/?nopol=${queryNopol}`, {
+        const response = await fetch(`${API_BASE_URL}/booking/check-nopol?nopol=${encodeURIComponent(queryNopol)}`, {
           signal: controller.signal
         })
         clearTimeout(timeoutId)
         const data = await response.json()
 
-        if (data.status && data.data) {
+        if ((data.status === 'found' || data.status === true) && data.data) {
           const d = data.data
-          const expectedPhone = normalizePhone(d.telp)
+          const rawPhone = d.phone || d.telp || ''
+          const expectedPhone = normalizePhone(rawPhone)
           setPhoneChoice(null)
           setFormData((prev) => ({
             ...prev,
+            nopol: cleanNopol,
+            nomorRangka: prev.nomorRangka || d.no_rangka || '',
             nopolFound: true,
             manualInput: false,
             nama: d.nama || 'Pelanggan Mitsubishi',
             kendaraan: d.kendaraan || 'MITSUBISHI NEW XPANDER',
-            maskedPhone: d.telp ? `xxxx-xxxx-${d.telp.slice(-4)}` : 'xxxx-xxxx-7777',
+            maskedPhone: rawPhone ? `xxxx-xxxx-${rawPhone.slice(-4)}` : 'xxxx-xxxx-7777',
             fullPhone: expectedPhone,
             newPhone: '',
             verifyPhone: ''
@@ -321,6 +324,7 @@ export default function BookingService() {
       setPhoneChoice(null)
       setFormData((prev) => ({
         ...prev,
+        nopol: cleanNopol,
         nopolFound: false,
         manualInput: true,
         nama: prev.nama || '',
@@ -360,33 +364,38 @@ export default function BookingService() {
     setCurrentStep(3)
   }
 
-  // Fetch or generate slots when date is selected
   const handleSelectDate = async (isoDate) => {
     handleInputChange('tanggal', isoDate)
     handleInputChange('jam', '')
+    setErrorMsg('')
     setIsSlotLoading(true)
 
     try {
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 2500)
+      const timeoutId = setTimeout(() => controller.abort(), 3500)
 
       try {
-        const response = await fetch(`https://csdwindo.com/api-book/slot-jam/?tanggal=${isoDate}`, {
-          signal: controller.signal
-        })
+        const response = await fetch(
+          `${API_BASE_URL}/booking/slots?tanggal=${encodeURIComponent(isoDate)}&nopol=${encodeURIComponent(formData.nopol || '')}`,
+          { signal: controller.signal }
+        )
         clearTimeout(timeoutId)
         const data = await response.json()
 
-        if (data.status && data.jam) {
-          const isSunday = new Date(isoDate).getDay() === 0
-          const baseSlots = isSunday ? ['08:00', '09:00', '10:00', '11:00'] : ['08:00', '09:00', '10:00', '11:00', '13:00']
-          const slots = baseSlots.map((j) => {
-            const booked = data.jam[j] ? parseInt(data.jam[j]) : 0
-            const max = isSunday ? 3 : 6
-            const remaining = Math.max(0, max - booked)
+        if (data.already_booked) {
+          setErrorMsg(`Kendaraan dengan Nopol ${formData.nopol.toUpperCase()} sudah terdaftar booking pada tanggal ${isoDate}. Silakan pilih tanggal lain.`)
+        }
+
+        if (data.success && Array.isArray(data.data)) {
+          const isMajorService = parseInt(formData.km, 10) >= 20000 && parseInt(formData.km, 10) % 20000 === 0
+          const slots = data.data.map((s) => {
+            const blockedByMajor = isMajorService && s.jam === '13:00'
             return {
-              jam: j,
-              remaining: remaining > 0 ? remaining : 1
+              jam: s.jam,
+              remaining: blockedByMajor ? 0 : s.remaining,
+              max: s.max,
+              disabled: data.already_booked || s.remaining <= 0 || blockedByMajor,
+              reason: blockedByMajor ? 'Khusus Servis Kecil' : s.remaining <= 0 ? 'Kuota Penuh' : ''
             }
           })
           setAvailableSlots(slots)
@@ -397,21 +406,21 @@ export default function BookingService() {
         // Fallback default slots
       }
 
-      // Default realistic slots for Sun Margahayu
       const isSunday = new Date(isoDate).getDay() === 0
+      const isMajorService = parseInt(formData.km, 10) >= 20000 && parseInt(formData.km, 10) % 20000 === 0
       const defaultSlots = isSunday
         ? [
-          { jam: '08:00', remaining: 3 },
-          { jam: '09:00', remaining: 2 },
-          { jam: '10:00', remaining: 2 },
-          { jam: '11:00', remaining: 1 },
+          { jam: '08:00', remaining: 3, max: 3, disabled: false },
+          { jam: '09:00', remaining: 3, max: 3, disabled: false },
+          { jam: '10:00', remaining: 3, max: 3, disabled: false },
+          { jam: '11:00', remaining: 3, max: 3, disabled: false },
         ]
         : [
-          { jam: '08:00', remaining: 5 },
-          { jam: '09:00', remaining: 4 },
-          { jam: '10:00', remaining: 3 },
-          { jam: '11:00', remaining: 4 },
-          { jam: '13:00', remaining: 3 },
+          { jam: '08:00', remaining: 6, max: 6, disabled: false },
+          { jam: '09:00', remaining: 6, max: 6, disabled: false },
+          { jam: '10:00', remaining: 6, max: 6, disabled: false },
+          { jam: '11:00', remaining: 6, max: 6, disabled: false },
+          { jam: '13:00', remaining: isMajorService ? 0 : 3, max: 3, disabled: isMajorService, reason: isMajorService ? 'Khusus Servis Kecil' : '' },
         ]
       setAvailableSlots(defaultSlots)
     } finally {
@@ -477,8 +486,7 @@ export default function BookingService() {
     setIsLoading(true)
     setErrorMsg('')
 
-    // Generate reference code
-    const refCode = `SUNNY-${Math.floor(1000 + Math.random() * 9000)}`
+    let refCode = `SUNNY-${Math.floor(1000 + Math.random() * 9000)}`
     setBookingCode(refCode)
 
     try {
@@ -487,7 +495,43 @@ export default function BookingService() {
         smartPackageNote = ` [Extended SMART ${formData.extendedSmartPackage.vehicle} - ${formData.extendedSmartPackage.tier} (${formData.extendedSmartPackage.formattedPrice})]`
       }
 
-      // 1. Simpan ke database lokal / portal tabel leads kategori booking
+      const kmOption = KM_OPTIONS.find((opt) => opt.value === formData.km)
+      const jenisServis = kmOption ? `${ parseInt(formData.km, 10).toLocaleString('id-ID') } KM` : `${formData.km} KM`
+
+      const cleanNopol = formData.nopol.toUpperCase().replace(/[^A-Z0-9]/g, '')
+      const cleanRangka = formData.nomorRangka ? formData.nomorRangka.toUpperCase().trim() : null
+
+      const bookingRes = await fetch(`${API_BASE_URL}/booking/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          no_polisi: cleanNopol,
+          no_rangka: cleanRangka,
+          tanggal_booking: formData.tanggal,
+          jam_booking: formData.jam,
+          nama: formData.nama || 'PELANGGAN MITSUBISHI',
+          phone: finalTelp,
+          kendaraan: formData.kendaraan,
+          jenis_service: jenisServis,
+          keluhan: `${formData.keluhan || '-'}${smartPackageNote}`,
+          smart_package: formData.extendedSmartPackage
+            ? `${formData.extendedSmartPackage.vehicle} ${formData.extendedSmartPackage.tier}`
+            : null,
+          sumber: 'web'
+        })
+      })
+      const bookingJson = await bookingRes.json()
+      if (!bookingRes.ok || !bookingJson.success) {
+        setErrorMsg(bookingJson.message || 'Gagal menyimpan jadwal booking servis.')
+        setIsLoading(false)
+        return
+      }
+
+      if (bookingJson.data?.booking_code) {
+        refCode = bookingJson.data.booking_code
+        setBookingCode(refCode)
+      }
+
       try {
         const leadPayload = {
           type: 'booking',
@@ -521,7 +565,7 @@ export default function BookingService() {
       setTimeout(() => {
         setIsLoading(false)
         setCurrentStep(5)
-      }, 500)
+      }, 400)
     } catch {
       setIsLoading(false)
       setCurrentStep(5)
@@ -1037,18 +1081,21 @@ export default function BookingService() {
                   <div className="time-slots-grid">
                     {availableSlots.map((slot) => {
                       const isSelected = formData.jam === slot.jam
+                      const isDisabled = Boolean(slot.disabled || slot.remaining <= 0)
                       return (
                         <button
                           key={slot.jam}
                           type="button"
-                          onClick={() => handleInputChange('jam', slot.jam)}
-                          className={`slot-tile-btn ${isSelected ? 'is-selected' : ''}`}
+                          disabled={isDisabled}
+                          onClick={() => !isDisabled && handleInputChange('jam', slot.jam)}
+                          className={`slot-tile-btn ${isSelected ? 'is-selected' : ''} ${isDisabled ? 'is-disabled' : ''}`}
+                          style={isDisabled ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
                         >
                           <span className="slot-time-text">{slot.jam} WIB</span>
                           <span className="slot-avail-text">
-                            Sisa {slot.remaining} Slot
+                            {isDisabled ? (slot.reason || 'Kuota Penuh') : `Sisa ${slot.remaining} Slot`}
                           </span>
-                          {isSelected && (
+                          {isSelected && !isDisabled && (
                             <div className="slot-check-icon">
                               <HiOutlineCheckCircle size={18} />
                             </div>
