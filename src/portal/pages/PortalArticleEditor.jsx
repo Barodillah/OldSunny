@@ -264,7 +264,7 @@ const SAMPLE_IMAGE_PRESETS = [
   { label: 'Emergency', url: 'https://bewhy.id/wp-content/uploads/url_6ab0a0771891e7.52336063.webp' },
   { label: 'Destinator', url: 'https://bewhy.id/wp-content/uploads/url_6acf19882a3111.91793750.jpg' },
   { label: 'Interior Xforce', url: 'https://bewhy.id/wp-content/uploads/url_6acf48c9b8f122.20055577.webp' },
-  { label: 'Tampilan Dealer', url: 'https://bewhy.id/wp-content/uploads/asset_6ad2db7cd48d67.36244714.webp' },
+  { label: 'Tampilan Dealer', url: 'https://cssunmotor.com/wp-content/uploads/asset_6afa8f5d300c89.28344036.webp' },
   { label: 'Playground', url: 'https://bewhy.id/wp-content/uploads/asset_6acd9f98722822.51908344.jpeg' }
 ]
 

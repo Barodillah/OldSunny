@@ -122,7 +122,7 @@ class ArticleSeeder extends Seeder
                 'title' => 'Standar Hospitalitas H.O.M.E: Ruang Tunggu Cafe, Kids Zone, dan Transparansi Perawatan',
                 'date' => '28 September 2026',
                 'read_time' => '4 mnt baca',
-                'image_url' => 'https://bewhy.id/wp-content/uploads/asset_6ad2db7cd48d67.36244714.webp',
+                'image_url' => 'https://cssunmotor.com/wp-content/uploads/asset_6afa8f5d300c89.28344036.webp',
                 'summary' => 'Konsep baru dealer Sun Margahayu menghadirkan pengalaman servis tanpa jenuh dengan free flow cafe, puluhan board game, arena bermain anak, dan live monitor pengerjaan.',
                 'author' => 'Customer Experience Manager',
                 'author_role' => 'Head of Customer Relations Mitsubishi Sun Margahayu',

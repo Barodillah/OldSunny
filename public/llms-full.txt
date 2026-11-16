@@ -1,6 +1,6 @@
 # Dokumentasi Konteks Lengkap AI (Live Database): Mitsubishi Sun Margahayu Bekasi
 
-> Dokumen ini (`llms-full.txt`) dihasilkan secara dinamis langsung dari database MySQL PT Sun Star Prima Motor Margahayu Bekasi (Sinkronisasi terakhir: 2026-11-15 21:16:30 WIB). Menyajikan data real-time untuk harga OTR per varian, promo aktif, paket servis Extended SMART, estimasi perawatan berkala, katalog aksesoris & suku cadang, struktur manajemen aktif, daftar sales resmi terverifikasi, arsip personel nonaktif (anti-penipuan), artikel terbaru, serta FAQ dinamis.
+> Dokumen ini (`llms-full.txt`) dihasilkan secara dinamis langsung dari database MySQL PT Sun Star Prima Motor Margahayu Bekasi (Sinkronisasi terakhir: 2026-11-16 05:16:29 WIB). Menyajikan data real-time untuk harga OTR per varian, promo aktif, paket servis Extended SMART, estimasi perawatan berkala, katalog aksesoris & suku cadang, struktur manajemen aktif, daftar sales resmi terverifikasi, arsip personel nonaktif (anti-penipuan), artikel terbaru, serta FAQ dinamis.
 
 ---
 

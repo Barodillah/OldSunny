@@ -1,6 +1,6 @@
 # Mitsubishi Sun Margahayu Bekasi (PT Sun Star Prima Motor)
 
-> Dealer resmi 3S (Sales, Service, Spare Parts) dan Authorized Body & Paint Mitsubishi Motors & Mitsubishi Fuso di Kota Bekasi, Jawa Barat. Dokumen ini dihasilkan secara dinamis langsung dari database operasional dealer (Sinkronisasi terakhir: 2026-11-15 21:16:30 WIB).
+> Dealer resmi 3S (Sales, Service, Spare Parts) dan Authorized Body & Paint Mitsubishi Motors & Mitsubishi Fuso di Kota Bekasi, Jawa Barat. Dokumen ini dihasilkan secara dinamis langsung dari database operasional dealer (Sinkronisasi terakhir: 2026-11-16 05:16:29 WIB).
 
 ## Entitas Resmi & Lokasi
 - **Nama Komersial**: Mitsubishi Sun Margahayu Bekasi

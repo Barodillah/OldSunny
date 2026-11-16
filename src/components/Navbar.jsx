@@ -37,7 +37,7 @@ const NAV_MEGA_MENUS = {
       {
         label: 'Fasilitas Dealer',
         to: '/facilities',
-        image: 'https://bewhy.id/wp-content/uploads/asset_6ad2db7cd48d67.36244714.webp'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6afa8f5d300c89.28344036.webp'
       },
       {
         label: 'Koleksi Kendaraan',
@@ -117,12 +117,12 @@ const NAV_MEGA_MENUS = {
     title: 'Empathy',
     acronym: 'E',
     rest: 'mpathy',
-    defaultImage: 'https://bewhy.id/wp-content/uploads/asset_6ad2db7cd48d67.36244714.webp',
+    defaultImage: 'https://cssunmotor.com/wp-content/uploads/asset_6afa8f5d300c89.28344036.webp',
     links: [
       {
         label: 'Hubungi Dealer & Lokasi',
         to: '/contact',
-        image: 'https://bewhy.id/wp-content/uploads/asset_6ad2db7cd48d67.36244714.webp'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6afa8f5d300c89.28344036.webp'
       },
       {
         label: 'Ulasan Konsumen',

@@ -246,7 +246,7 @@ export default function Facilities({ onOpenAiChat }) {
         <div
           className="fac-hero-bg-media"
           style={{
-            backgroundImage: `url('https://bewhy.id/wp-content/uploads/asset_6ad2db7cd48d67.36244714.webp')`,
+            backgroundImage: `url('https://cssunmotor.com/wp-content/uploads/asset_6afa8f5d300c89.28344036.webp')`,
           }}
         >
           <div className="fac-hero-scrim" />
