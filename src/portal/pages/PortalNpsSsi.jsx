@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react'
 import {
   HiOutlineChartBarSquare,
   HiOutlineChevronLeft,
   HiOutlineChevronRight,
+  HiOutlineChevronDown,
   HiOutlineCalendarDays,
   HiOutlineMagnifyingGlass,
   HiOutlineArrowUpTray,
@@ -16,6 +17,11 @@ import { usePortalAuth } from '../context/PortalAuthContext.jsx'
 import {
   NPS_TARGET,
   SSI_TARGET,
+  NPS_TARGET_STORAGE_KEY,
+  SSI_TARGET_STORAGE_KEY,
+  MONTH_SHORT_ID,
+  loadStoredTarget,
+  saveStoredTarget,
   getCurrentYearMonth,
   shiftYearMonth,
   buildLast12Months,
@@ -23,7 +29,8 @@ import {
   formatYearMonthShort,
   formatSurveyDateId,
   computeWeakestSsiFaktor,
-  extractDistinctFaktors
+  extractDistinctFaktors,
+  groupSsiRowsByRangka
 } from '../utils/npsSsiHelper.js'
 import NpsStackedChart from '../components/npsSsi/NpsStackedChart.jsx'
 import SsiTrendChart from '../components/npsSsi/SsiTrendChart.jsx'
@@ -114,12 +121,12 @@ function renderNpsScoreBadge(score) {
   )
 }
 
-function renderSsiScoreBadge(score) {
+function renderSsiScoreBadge(score, target = SSI_TARGET) {
   if (score === null || score === undefined || score === '') {
     return <span className="nssi-badge is-neutral">-</span>
   }
   const num = Number(score)
-  if (num >= SSI_TARGET) {
+  if (num >= target) {
     return <span className="nssi-badge is-green">{num}</span>
   }
   if (num >= 850) {
@@ -132,14 +139,37 @@ export default function PortalNpsSsi() {
   const { user } = usePortalAuth()
   const currentMonth = useMemo(() => getCurrentYearMonth(), [])
 
-  // Global month filter (persists across tabs and sub-tabs)
+  // Global month filter & month picker popover
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
+  const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false)
+  const [pickerYear, setPickerYear] = useState(() => Number(currentMonth.split('-')[0]))
+  const monthPickerRef = useRef(null)
+
+  // Editable targets persisted in localStorage
+  const [npsTarget, setNpsTarget] = useState(() =>
+    loadStoredTarget(NPS_TARGET_STORAGE_KEY, NPS_TARGET, 0, 100)
+  )
+  const [ssiTarget, setSsiTarget] = useState(() =>
+    loadStoredTarget(SSI_TARGET_STORAGE_KEY, SSI_TARGET, 0, 1000)
+  )
+
+  const handleChangeNpsTarget = useCallback((nextVal) => {
+    const num = Math.max(0, Math.min(100, Math.round(Number(nextVal) || 0)))
+    setNpsTarget(num)
+    saveStoredTarget(NPS_TARGET_STORAGE_KEY, num)
+  }, [])
+
+  const handleChangeSsiTarget = useCallback((nextVal) => {
+    const num = Math.max(0, Math.min(1000, Math.round(Number(nextVal) || 0)))
+    setSsiTarget(num)
+    saveStoredTarget(SSI_TARGET_STORAGE_KEY, num)
+  }, [])
 
   // Level-1 and Level-2 tabs
   const [activeTab, setActiveTab] = useState('nps') // 'nps' | 'ssi'
   const [activeSubTab, setActiveSubTab] = useState('grafik') // 'grafik' | 'data'
 
-  // Search, filter & pagination per Data sub-tab
+  // Search, filter, pagination & accordion per Data sub-tab
   const [npsSearchInput, setNpsSearchInput] = useState('')
   const [npsDebouncedSearch, setNpsDebouncedSearch] = useState('')
   const [npsPage, setNpsPage] = useState(1)
@@ -148,6 +178,7 @@ export default function PortalNpsSsi() {
   const [ssiDebouncedSearch, setSsiDebouncedSearch] = useState('')
   const [ssiFaktorFilter, setSsiFaktorFilter] = useState('')
   const [ssiPage, setSsiPage] = useState(1)
+  const [expandedSsiRangka, setExpandedSsiRangka] = useState(() => new Set())
 
   // In-memory state caches for lazy sub-tabs
   const [npsSummaryCache, setNpsSummaryCache] = useState({})
@@ -214,6 +245,52 @@ export default function PortalNpsSsi() {
     [portalHeaders]
   )
 
+  // Close month picker on outside click or Escape
+  useEffect(() => {
+    if (!isMonthPickerOpen) return undefined
+    const handlePointerDown = (e) => {
+      if (monthPickerRef.current && !monthPickerRef.current.contains(e.target)) {
+        setIsMonthPickerOpen(false)
+      }
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMonthPickerOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('touchstart', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('touchstart', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isMonthPickerOpen])
+
+  const ssiAccordionScope = `${selectedMonth}|${ssiDebouncedSearch}|${ssiFaktorFilter}|${ssiPage}`
+
+  const toggleSsiGroup = useCallback(
+    (groupKey) => {
+      const scopedKey = `${ssiAccordionScope}|${groupKey}`
+      setExpandedSsiRangka((prev) => {
+        const next = new Set()
+        for (const k of prev) {
+          if (k.startsWith(`${ssiAccordionScope}|`)) {
+            next.add(k)
+          }
+        }
+        if (next.has(scopedKey)) {
+          next.delete(scopedKey)
+        } else {
+          next.add(scopedKey)
+        }
+        return next
+      })
+    },
+    [ssiAccordionScope]
+  )
+
   // Debounce NPS search (300ms)
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -236,7 +313,7 @@ export default function PortalNpsSsi() {
   const hasSsiSummary = Boolean(ssiSummaryCache[selectedMonth])
   const npsListKey = `${selectedMonth}|${npsPage}|${npsDebouncedSearch}`
   const hasNpsList = Boolean(npsListCache[npsListKey])
-  const ssiListKey = `${selectedMonth}|${ssiPage}|${ssiDebouncedSearch}|${ssiFaktorFilter}`
+  const ssiListKey = `${selectedMonth}|${ssiDebouncedSearch}|${ssiFaktorFilter}`
   const hasSsiList = Boolean(ssiListCache[ssiListKey])
 
   // Lazy Fetch 1: NPS > Grafik (12-month summary)
@@ -414,7 +491,7 @@ export default function PortalNpsSsi() {
     }
   }, [activeTab, activeSubTab, npsListKey, hasNpsList, selectedMonth, npsPage, npsDebouncedSearch, reloadNonce.nps, portalFetchJson])
 
-  // Lazy Fetch 4: SSI > Data
+  // Lazy Fetch 4: SSI > Data (fetch all pages up to 10 pages so rangka grouping is complete)
   useEffect(() => {
     if (activeTab !== 'ssi' || activeSubTab !== 'data') return undefined
     if (hasSsiList) {
@@ -422,37 +499,51 @@ export default function PortalNpsSsi() {
     }
 
     let cancelled = false
-    const params = new URLSearchParams({
-      month: selectedMonth,
-      page: String(ssiPage),
-      per_page: String(PER_PAGE)
-    })
-    if (ssiDebouncedSearch) {
-      params.set('search', ssiDebouncedSearch)
-    }
-    if (ssiFaktorFilter) {
-      params.set('faktor', ssiFaktorFilter)
+    const buildParams = (pageNum) => {
+      const params = new URLSearchParams({
+        month: selectedMonth,
+        page: String(pageNum),
+        per_page: '100'
+      })
+      if (ssiDebouncedSearch) {
+        params.set('search', ssiDebouncedSearch)
+      }
+      if (ssiFaktorFilter) {
+        params.set('faktor', ssiFaktorFilter)
+      }
+      return params.toString()
     }
 
     const loadSsiList = async () => {
       setSsiListLoading(true)
       setSsiListError('')
       try {
-        const json = await portalFetchJson(`/portal/ssi/list?${params.toString()}`)
+        const firstJson = await portalFetchJson(`/portal/ssi/list?${buildParams(1)}`)
+        let allRows = Array.isArray(firstJson.data) ? [...firstJson.data] : []
+        const lastPage = Math.min(Number(firstJson.last_page || 1), 10)
+        if (lastPage > 1) {
+          const extraRequests = []
+          for (let p = 2; p <= lastPage; p += 1) {
+            extraRequests.push(portalFetchJson(`/portal/ssi/list?${buildParams(p)}`))
+          }
+          const resolvedExtra = await Promise.all(extraRequests)
+          for (const pageJson of resolvedExtra) {
+            if (Array.isArray(pageJson.data)) {
+              allRows = allRows.concat(pageJson.data)
+            }
+          }
+        }
         if (cancelled) return
-        const rows = Array.isArray(json.data) ? json.data : []
+
         setSsiListCache((prev) => ({
           ...prev,
           [ssiListKey]: {
-            data: rows,
-            total: Number(json.total || 0),
-            per_page: Number(json.per_page || PER_PAGE),
-            current_page: Number(json.current_page || ssiPage),
-            last_page: Math.max(1, Number(json.last_page || 1))
+            rows: allRows,
+            totalRows: Number(firstJson.total || allRows.length)
           }
         }))
 
-        const seenFaktors = extractDistinctFaktors(rows)
+        const seenFaktors = extractDistinctFaktors(allRows)
         if (seenFaktors.length > 0) {
           setSsiFaktorsByMonth((prev) => ({
             ...prev,
@@ -480,7 +571,6 @@ export default function PortalNpsSsi() {
     ssiListKey,
     hasSsiList,
     selectedMonth,
-    ssiPage,
     ssiDebouncedSearch,
     ssiFaktorFilter,
     reloadNonce.ssi,
@@ -592,6 +682,18 @@ export default function PortalNpsSsi() {
   const ssiListEntry = ssiListCache[ssiListKey] || null
   const ssiFaktorOptions = ssiFaktorsByMonth[selectedMonth] || []
 
+  const groupedSsi = useMemo(
+    () => groupSsiRowsByRangka(ssiListEntry?.rows || []),
+    [ssiListEntry]
+  )
+  const totalSsiGroups = groupedSsi.groups.length
+  const ssiLastPage = Math.max(1, Math.ceil(totalSsiGroups / PER_PAGE))
+  const safeSsiPage = Math.min(ssiPage, ssiLastPage)
+  const pagedSsiGroups = useMemo(
+    () => groupedSsi.groups.slice((safeSsiPage - 1) * PER_PAGE, safeSsiPage * PER_PAGE),
+    [groupedSsi.groups, safeSsiPage]
+  )
+
   const pct = (part, whole) => {
     if (!whole || whole <= 0) return '0%'
     return `${Math.round((part / whole) * 100)}%`
@@ -614,36 +716,99 @@ export default function PortalNpsSsi() {
         </div>
 
         <div className="nssi-header-actions">
-          <div className="nssi-month-bar" role="group" aria-label="Filter bulan global">
+          <div className="nssi-month-bar" ref={monthPickerRef} role="group" aria-label="Filter bulan global">
             <button
               type="button"
               className="nssi-month-arrow"
-              onClick={() => handleSelectMonth((m) => shiftYearMonth(m, -1))}
+              onClick={() => {
+                setIsMonthPickerOpen(false)
+                handleSelectMonth((m) => shiftYearMonth(m, -1))
+              }}
               aria-label="Bulan sebelumnya"
               title="Bulan sebelumnya"
             >
               <HiOutlineChevronLeft size={18} aria-hidden="true" />
             </button>
-            <div className="nssi-month-display">
+            <button
+              type="button"
+              className="nssi-month-display nssi-month-trigger"
+              aria-expanded={isMonthPickerOpen}
+              aria-haspopup="dialog"
+              onClick={() => {
+                const [year] = selectedMonth.split('-').map(Number)
+                if (Number.isFinite(year)) setPickerYear(year)
+                setIsMonthPickerOpen((prev) => !prev)
+              }}
+            >
               <HiOutlineCalendarDays size={16} className="nssi-month-icon" aria-hidden="true" />
               <span>{formatYearMonthLong(selectedMonth)}</span>
-            </div>
+            </button>
             <button
               type="button"
               className="nssi-month-arrow"
-              onClick={() => handleSelectMonth((m) => shiftYearMonth(m, 1))}
+              onClick={() => {
+                setIsMonthPickerOpen(false)
+                handleSelectMonth((m) => shiftYearMonth(m, 1))
+              }}
               aria-label="Bulan berikutnya"
               title="Bulan berikutnya"
             >
               <HiOutlineChevronRight size={18} aria-hidden="true" />
             </button>
+
+            {isMonthPickerOpen && (
+              <div className="nssi-month-popover" role="dialog" aria-label="Pilih bulan dan tahun">
+                <div className="nssi-month-year-bar">
+                  <button
+                    type="button"
+                    className="nssi-month-arrow"
+                    onClick={() => setPickerYear((y) => y - 1)}
+                    aria-label="Tahun sebelumnya"
+                  >
+                    <HiOutlineChevronLeft size={15} aria-hidden="true" />
+                  </button>
+                  <span className="nssi-month-year-label">{pickerYear}</span>
+                  <button
+                    type="button"
+                    className="nssi-month-arrow"
+                    onClick={() => setPickerYear((y) => y + 1)}
+                    aria-label="Tahun berikutnya"
+                  >
+                    <HiOutlineChevronRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="nssi-month-grid">
+                  {MONTH_SHORT_ID.map((mName, idx) => {
+                    const monthVal = `${pickerYear}-${String(idx + 1).padStart(2, '0')}`
+                    const isSelected = selectedMonth === monthVal
+                    return (
+                      <button
+                        key={mName}
+                        type="button"
+                        onClick={() => {
+                          handleSelectMonth(monthVal)
+                          setIsMonthPickerOpen(false)
+                        }}
+                        className={`nssi-month-cell ${isSelected ? 'is-selected' : ''}`}
+                      >
+                        {mName}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {selectedMonth !== currentMonth && (
             <button
               type="button"
               className="nssi-btn nssi-btn-secondary nssi-btn-compact"
-              onClick={() => handleSelectMonth(currentMonth)}
+              onClick={() => {
+                setIsMonthPickerOpen(false)
+                handleSelectMonth(currentMonth)
+              }}
             >
               Bulan Ini
             </button>
@@ -730,7 +895,7 @@ export default function PortalNpsSsi() {
                       <article className="nssi-card nssi-hero-kpi">
                         <div className="nssi-hero-kpi-top">
                           <span className="nssi-kpi-label">NPS Score ({formatYearMonthShort(selectedMonth)})</span>
-                          <span className="nssi-target-pill">Target {NPS_TARGET}</span>
+                          <span className="nssi-target-pill">Target {npsTarget}</span>
                         </div>
                         <div className="nssi-hero-kpi-num">
                           {npsCurrent.nps_score !== null ? npsCurrent.nps_score.toFixed(1) : '-'}
@@ -739,9 +904,9 @@ export default function PortalNpsSsi() {
                           {renderDeltaBadge(npsCurrent.nps_score, npsPrev.nps_score, prevMonthYm)}
                           {npsCurrent.nps_score !== null && (
                             <span className="nssi-target-status">
-                              {npsCurrent.nps_score >= NPS_TARGET
-                                ? `Mencapai target (+${(npsCurrent.nps_score - NPS_TARGET).toFixed(1)})`
-                                : `Kurang ${(NPS_TARGET - npsCurrent.nps_score).toFixed(1)} dari target ${NPS_TARGET}`}
+                              {npsCurrent.nps_score >= npsTarget
+                                ? `Mencapai target (+${(npsCurrent.nps_score - npsTarget).toFixed(1)})`
+                                : `Kurang ${(npsTarget - npsCurrent.nps_score).toFixed(1)} dari target ${npsTarget}`}
                             </span>
                           )}
                         </div>
@@ -797,6 +962,8 @@ export default function PortalNpsSsi() {
                       monthsSeries={npsSeries}
                       selectedMonth={selectedMonth}
                       onSelectMonth={handleSelectMonth}
+                      target={npsTarget}
+                      onChangeTarget={handleChangeNpsTarget}
                     />
                   </div>
                 )}
@@ -993,7 +1160,7 @@ export default function PortalNpsSsi() {
                       <article className="nssi-card nssi-hero-kpi">
                         <div className="nssi-hero-kpi-top">
                           <span className="nssi-kpi-label">Avg SSI Score ({formatYearMonthShort(selectedMonth)})</span>
-                          <span className="nssi-target-pill">Target {SSI_TARGET}</span>
+                          <span className="nssi-target-pill">Target {ssiTarget}</span>
                         </div>
                         <div className="nssi-hero-kpi-num">
                           {ssiCurrent.avg_ssi !== null ? ssiCurrent.avg_ssi.toFixed(1) : '-'}
@@ -1003,9 +1170,9 @@ export default function PortalNpsSsi() {
                           {renderDeltaBadge(ssiCurrent.avg_ssi, ssiPrev.avg_ssi, prevMonthYm)}
                           {ssiCurrent.avg_ssi !== null && (
                             <span className="nssi-target-status">
-                              {ssiCurrent.avg_ssi >= SSI_TARGET
-                                ? `Mencapai target (+${(ssiCurrent.avg_ssi - SSI_TARGET).toFixed(1)})`
-                                : `Kurang ${(SSI_TARGET - ssiCurrent.avg_ssi).toFixed(1)} dari target ${SSI_TARGET}`}
+                              {ssiCurrent.avg_ssi >= ssiTarget
+                                ? `Mencapai target (+${(ssiCurrent.avg_ssi - ssiTarget).toFixed(1)})`
+                                : `Kurang ${(ssiTarget - ssiCurrent.avg_ssi).toFixed(1)} dari target ${ssiTarget}`}
                             </span>
                           )}
                         </div>
@@ -1052,6 +1219,8 @@ export default function PortalNpsSsi() {
                       monthsSeries={ssiSeries}
                       selectedMonth={selectedMonth}
                       onSelectMonth={handleSelectMonth}
+                      target={ssiTarget}
+                      onChangeTarget={handleChangeSsiTarget}
                     />
                   </div>
                 )}
@@ -1132,7 +1301,7 @@ export default function PortalNpsSsi() {
                       <span>Coba Lagi</span>
                     </button>
                   </div>
-                ) : !ssiListEntry || ssiListEntry.data.length === 0 ? (
+                ) : !ssiListEntry || ssiListEntry.rows.length === 0 ? (
                   <div className="nssi-state-box">
                     <p className="nssi-state-title">
                       {ssiDebouncedSearch || ssiFaktorFilter
@@ -1169,51 +1338,124 @@ export default function PortalNpsSsi() {
                 ) : (
                   <>
                     <div className="nssi-table-scroll">
-                      <table className="nssi-table">
+                      <table className="nssi-table nssi-acc-table">
                         <thead>
                           <tr>
+                            <th className="nssi-acc-col" aria-label="Detail" />
                             <th>Survey Date</th>
                             <th>Nama</th>
                             <th>Rangka</th>
-                            <th>Kendaraan</th>
-                            <th>Faktor</th>
-                            <th>Score</th>
-                            <th>Note</th>
+                            {groupedSsi.faktorColumns.map((faktor) => (
+                              <th key={faktor}>{faktor}</th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
-                          {ssiListEntry.data.map((row) => (
-                            <tr key={row.id}>
-                              <td className="is-nowrap is-mono">{formatSurveyDateId(row.survey_date)}</td>
-                              <td className="nssi-cell-strong">{row.nama}</td>
-                              <td className="is-mono is-nowrap">{row.rangka}</td>
-                              <td>{row.kendaraan || '-'}</td>
-                              <td>{row.faktor || '-'}</td>
-                              <td className="is-nowrap">{renderSsiScoreBadge(row.score)}</td>
-                              <td className="nssi-cell-note">{row.note || '-'}</td>
-                            </tr>
-                          ))}
+                          {pagedSsiGroups.map((group) => {
+                            const isExpanded = expandedSsiRangka.has(`${ssiAccordionScope}|${group.key}`)
+                            const colSpanCount = 4 + groupedSsi.faktorColumns.length
+                            return (
+                              <Fragment key={group.key}>
+                                <tr
+                                  className={`nssi-acc-summary-row ${isExpanded ? 'is-expanded' : ''}`}
+                                  onClick={() => toggleSsiGroup(group.key)}
+                                >
+                                  <td className="nssi-acc-col">
+                                    <button
+                                      type="button"
+                                      className="nssi-acc-toggle"
+                                      aria-expanded={isExpanded}
+                                      aria-label={`${isExpanded ? 'Tutup' : 'Buka'} detail rangka ${group.rangka}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        toggleSsiGroup(group.key)
+                                      }}
+                                    >
+                                      {isExpanded ? (
+                                        <HiOutlineChevronDown size={16} aria-hidden="true" />
+                                      ) : (
+                                        <HiOutlineChevronRight size={16} aria-hidden="true" />
+                                      )}
+                                    </button>
+                                  </td>
+                                  <td className="is-nowrap is-mono">
+                                    {formatSurveyDateId(group.survey_date)}
+                                  </td>
+                                  <td className="nssi-cell-strong">{group.nama}</td>
+                                  <td className="is-mono is-nowrap">{group.rangka}</td>
+                                  {groupedSsi.faktorColumns.map((faktor) => (
+                                    <td key={faktor} className="is-nowrap">
+                                      {group.scoresByFaktor.has(faktor) ? (
+                                        renderSsiScoreBadge(group.scoresByFaktor.get(faktor), ssiTarget)
+                                      ) : (
+                                        <span className="nssi-muted-dash">-</span>
+                                      )}
+                                    </td>
+                                  ))}
+                                </tr>
+                                {isExpanded && (
+                                  <tr className="nssi-acc-detail-row">
+                                    <td colSpan={colSpanCount} className="nssi-acc-detail-cell">
+                                      <div className="nssi-acc-detail-box">
+                                        <table className="nssi-table nssi-acc-subtable">
+                                          <thead>
+                                            <tr>
+                                              <th>Kendaraan</th>
+                                              <th>Faktor</th>
+                                              <th>Score</th>
+                                              <th>Note</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+                                            {group.rows.map((row, rowIdx) => (
+                                              <tr key={row.id}>
+                                                {rowIdx === 0 && (
+                                                  <td
+                                                    rowSpan={group.rows.length}
+                                                    className="nssi-acc-kendaraan-cell"
+                                                  >
+                                                    {group.rows.find((r) => r.kendaraan)?.kendaraan ||
+                                                      group.kendaraan ||
+                                                      '-'}
+                                                  </td>
+                                                )}
+                                                <td>{row.faktor || '-'}</td>
+                                                <td className="is-nowrap">
+                                                  {renderSsiScoreBadge(row.score, ssiTarget)}
+                                                </td>
+                                                <td className="nssi-cell-note">{row.note || '-'}</td>
+                                              </tr>
+                                            ))}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </Fragment>
+                            )
+                          })}
                         </tbody>
                       </table>
                     </div>
 
                     <div className="nssi-pagination">
                       <span className="nssi-page-info">
-                        Menampilkan {(ssiListEntry.current_page - 1) * ssiListEntry.per_page + 1} -{' '}
-                        {Math.min(ssiListEntry.current_page * ssiListEntry.per_page, ssiListEntry.total)} dari{' '}
-                        <strong>{ssiListEntry.total}</strong> data
+                        Menampilkan {(safeSsiPage - 1) * PER_PAGE + 1} -{' '}
+                        {Math.min(safeSsiPage * PER_PAGE, totalSsiGroups)} dari{' '}
+                        <strong>{totalSsiGroups}</strong> rangka ({ssiListEntry.totalRows} data)
                       </span>
                       <div className="nssi-page-controls">
                         <button
                           type="button"
                           className="nssi-page-btn"
-                          disabled={ssiListEntry.current_page <= 1}
+                          disabled={safeSsiPage <= 1}
                           onClick={() => setSsiPage((p) => Math.max(1, p - 1))}
                           aria-label="Halaman sebelumnya"
                         >
                           <HiOutlineChevronLeft size={16} aria-hidden="true" />
                         </button>
-                        {buildPaginationWindow(ssiListEntry.current_page, ssiListEntry.last_page).map((item) =>
+                        {buildPaginationWindow(safeSsiPage, ssiLastPage).map((item) =>
                           typeof item === 'string' ? (
                             <span key={item} className="nssi-page-ellipsis">
                               ...
@@ -1222,7 +1464,7 @@ export default function PortalNpsSsi() {
                             <button
                               key={item}
                               type="button"
-                              className={`nssi-page-btn ${item === ssiListEntry.current_page ? 'is-active' : ''}`}
+                              className={`nssi-page-btn ${item === safeSsiPage ? 'is-active' : ''}`}
                               onClick={() => setSsiPage(item)}
                             >
                               {item}
@@ -1232,8 +1474,8 @@ export default function PortalNpsSsi() {
                         <button
                           type="button"
                           className="nssi-page-btn"
-                          disabled={ssiListEntry.current_page >= ssiListEntry.last_page}
-                          onClick={() => setSsiPage((p) => Math.min(ssiListEntry.last_page, p + 1))}
+                          disabled={safeSsiPage >= ssiLastPage}
+                          onClick={() => setSsiPage((p) => Math.min(ssiLastPage, p + 1))}
                           aria-label="Halaman berikutnya"
                         >
                           <HiOutlineChevronRight size={16} aria-hidden="true" />

@@ -931,6 +931,7 @@ Route::post('/portal/whatsapp/guess-gender', [BookingServiceController::class, '
 |--------------------------------------------------------------------------
 */
 use App\Http\Controllers\NpsSsiController;
+use App\Http\Controllers\SalesRateController;
 
 Route::get('/portal/nps/summary', [NpsSsiController::class, 'npsSummary']);
 Route::get('/portal/nps/list', [NpsSsiController::class, 'npsList']);
@@ -939,6 +940,8 @@ Route::post('/portal/nps/upload', [NpsSsiController::class, 'npsUpload']);
 Route::get('/portal/ssi/summary', [NpsSsiController::class, 'ssiSummary']);
 Route::get('/portal/ssi/list', [NpsSsiController::class, 'ssiList']);
 Route::post('/portal/ssi/upload', [NpsSsiController::class, 'ssiUpload']);
+
+Route::get('/portal/sales-rate', [SalesRateController::class, 'index']);
 
 
 

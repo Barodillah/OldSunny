@@ -1,8 +1,32 @@
 import * as XLSX from 'xlsx'
 
 export const NPS_TARGET = 84
-export const SSI_TARGET = 940
+export const SSI_TARGET = 930
+export const NPS_TARGET_STORAGE_KEY = 'portal_nps_target'
+export const SSI_TARGET_STORAGE_KEY = 'portal_ssi_target'
 export const MAX_PREVIEW_ERRORS = 10
+
+export function loadStoredTarget(key, fallback, min, max) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return fallback
+    const raw = window.localStorage.getItem(key)
+    if (raw === null || raw === '') return fallback
+    const num = Number(raw)
+    if (!Number.isFinite(num) || num < min || num > max) return fallback
+    return Math.round(num)
+  } catch {
+    return fallback
+  }
+}
+
+export function saveStoredTarget(key, value) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return
+    window.localStorage.setItem(key, String(value))
+  } catch {
+    // Ignore storage errors (private mode / quota)
+  }
+}
 
 export const MONTH_NAMES_ID = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -648,4 +672,53 @@ export function extractDistinctFaktors(rows) {
     if (f) set.add(f)
   }
   return Array.from(set).sort((a, b) => a.localeCompare(b, 'id-ID'))
+}
+
+export function groupSsiRowsByRangka(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { groups: [], faktorColumns: [] }
+  }
+
+  const groupMap = new Map()
+  const faktorSet = new Set()
+
+  for (const row of rows) {
+    const rawRangka = row?.rangka ? String(row.rangka).trim() : ''
+    const key = rawRangka ? rawRangka.toUpperCase() : `__NO_RANGKA_${row?.id ?? groupMap.size}`
+    const faktorLabel = row?.faktor && String(row.faktor).trim() !== ''
+      ? String(row.faktor).trim()
+      : 'Tanpa Faktor'
+
+    faktorSet.add(faktorLabel)
+
+    let group = groupMap.get(key)
+    if (!group) {
+      group = {
+        key,
+        rangka: rawRangka || '-',
+        nama: row?.nama || '-',
+        survey_date: row?.survey_date || null,
+        kendaraan: row?.kendaraan || '-',
+        rows: [],
+        scoresByFaktor: new Map()
+      }
+      groupMap.set(key, group)
+    }
+
+    group.rows.push(row)
+    if (!group.scoresByFaktor.has(faktorLabel)) {
+      group.scoresByFaktor.set(faktorLabel, row?.score ?? null)
+    }
+  }
+
+  const faktorColumns = Array.from(faktorSet).sort((a, b) => {
+    if (a === 'Tanpa Faktor') return 1
+    if (b === 'Tanpa Faktor') return -1
+    return a.localeCompare(b, 'id-ID')
+  })
+
+  return {
+    groups: Array.from(groupMap.values()),
+    faktorColumns
+  }
 }

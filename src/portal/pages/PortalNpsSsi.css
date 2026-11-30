@@ -87,6 +87,7 @@
 }
 
 .nssi-month-bar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -118,12 +119,17 @@
 }
 
 .nssi-month-arrow:focus-visible,
+.nssi-month-trigger:focus-visible,
+.nssi-month-cell:focus-visible,
 .nssi-primary-tab:focus-visible,
 .nssi-subtab:focus-visible,
 .nssi-btn:focus-visible,
 .nssi-page-btn:focus-visible,
 .nssi-icon-btn:focus-visible,
 .nssi-search-clear:focus-visible,
+.nssi-acc-toggle:focus-visible,
+.nssi-target-badge:focus-visible,
+.nssi-nps-col:focus-visible,
 .nssi-svg-bar-group:focus-visible {
   outline: 2px solid #0f172a;
   outline-offset: 2px;
@@ -135,17 +141,84 @@
   justify-content: center;
   gap: 7px;
   min-width: 144px;
+  min-height: 36px;
   padding: 0 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
   font-size: 0.86rem;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nssi-month-trigger:hover {
+  background-color: #e2e8f0;
 }
 
 .nssi-month-icon {
   color: #e3000c;
   flex-shrink: 0;
+}
+
+.nssi-month-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 18px 36px -8px rgba(15, 23, 42, 0.2);
+  padding: 12px;
+  z-index: 90;
+}
+
+.nssi-month-year-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.nssi-month-year-label {
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.nssi-month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.nssi-month-cell {
+  border: none;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 4px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nssi-month-cell:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.nssi-month-cell.is-selected {
+  background-color: #e3000c;
+  color: #ffffff;
 }
 
 /* Workspace Shell & Two-Tier Tabs */
@@ -568,18 +641,24 @@
   display: inline-block;
 }
 
-.nssi-legend-swatch.is-promoter,
+.nssi-legend-swatch.is-promoter {
+  background-color: #22c55e;
+}
+
 .nssi-legend-swatch.is-ssi-met {
   background-color: #15803d;
 }
 
-.nssi-legend-swatch.is-passive,
+.nssi-legend-swatch.is-passive {
+  background-color: #fbbf24;
+}
+
 .nssi-legend-swatch.is-ssi-below {
   background-color: #64748b;
 }
 
 .nssi-legend-swatch.is-detractor {
-  background-color: #dc2626;
+  background-color: #ef4444;
 }
 
 .nssi-legend-dashed {
@@ -625,8 +704,8 @@
 }
 
 .nssi-readout-tag.is-passive {
-  background-color: #f1f5f9;
-  color: #334155;
+  background-color: #fef3c7;
+  color: #92400e;
 }
 
 .nssi-readout-tag.is-detractor {
@@ -661,6 +740,390 @@
   color: #475569;
   text-align: center;
   padding: 6px 0 2px;
+}
+
+/* NPS Benchmark Chart (aligned with reference_files/NPSReport.jsx) */
+.nssi-nps-bench-wrap {
+  min-width: 860px;
+  padding: 30px 4px 6px;
+}
+
+.nssi-nps-bench-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.nssi-nps-yaxis {
+  width: 38px;
+  height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.nssi-nps-yaxis-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.nssi-nps-plot-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  padding-bottom: 74px;
+}
+
+.nssi-nps-plot {
+  position: relative;
+  flex: 1;
+  height: 340px;
+}
+
+.nssi-nps-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.nssi-nps-grid-line {
+  width: 100%;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.nssi-nps-target-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed #ef4444;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.nssi-nps-line-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+  overflow: visible;
+}
+
+.nssi-nps-bars {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 6px;
+}
+
+.nssi-nps-col {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.nssi-nps-bar-shell {
+  width: 100%;
+  max-width: 52px;
+  height: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.14);
+  border: 1px solid #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nssi-nps-col:hover .nssi-nps-bar-shell {
+  transform: scale(1.02);
+}
+
+.nssi-nps-col.is-selected .nssi-nps-bar-shell {
+  box-shadow: 0 0 0 2px #0f172a, 0 6px 14px -4px rgba(15, 23, 42, 0.22);
+}
+
+.nssi-nps-seg {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #ffffff;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+}
+
+.nssi-nps-seg.is-promoter {
+  background-color: #22c55e;
+}
+
+.nssi-nps-seg.is-passive {
+  background-color: #fbbf24;
+}
+
+.nssi-nps-seg.is-detractor {
+  background-color: #ef4444;
+}
+
+.nssi-nps-bar-empty {
+  width: 100%;
+  max-width: 52px;
+  height: 100%;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  background-color: rgba(248, 250, 252, 0.6);
+}
+
+.nssi-nps-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  background-color: #000000;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  z-index: 30;
+  pointer-events: none;
+}
+
+.nssi-nps-dot-pill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -30px;
+  background-color: #000000;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+
+.nssi-nps-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 80;
+  min-width: 164px;
+  text-align: left;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.nssi-nps-col:hover .nssi-nps-tooltip,
+.nssi-nps-col:focus-visible .nssi-nps-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.nssi-nps-tooltip-head {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0f172a;
+  text-transform: uppercase;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+}
+
+.nssi-nps-tooltip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nssi-nps-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.nssi-nps-tooltip-row.is-promoter span:first-child {
+  color: #16a34a;
+}
+
+.nssi-nps-tooltip-row.is-passive span:first-child {
+  color: #d97706;
+}
+
+.nssi-nps-tooltip-row.is-detractor span:first-child {
+  color: #dc2626;
+}
+
+.nssi-nps-tooltip-score {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 5px;
+  margin-top: 4px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.nssi-nps-tooltip-score span:last-child {
+  color: #e3000c;
+}
+
+.nssi-nps-xlabel {
+  position: absolute;
+  bottom: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.nssi-nps-col.is-selected .nssi-nps-xlabel {
+  color: #e3000c;
+}
+
+.nssi-nps-diff-pill {
+  position: absolute;
+  bottom: -62px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nssi-nps-diff-pill .is-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #16a34a;
+}
+
+.nssi-nps-diff-pill .is-down {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #dc2626;
+}
+
+.nssi-nps-diff-pill .is-zero,
+.nssi-nps-diff-pill .is-empty {
+  color: #94a3b8;
+}
+
+/* Right Gutter Target Badge & Double-Click Inline Editor */
+.nssi-nps-target-gutter {
+  position: relative;
+  width: 98px;
+  height: 340px;
+  flex-shrink: 0;
+}
+
+.nssi-target-anchor {
+  position: absolute;
+  left: 10px;
+  transform: translateY(50%);
+  z-index: 40;
+}
+
+.nssi-svg-stage {
+  position: relative;
+  min-width: 640px;
+  width: 100%;
+}
+
+.nssi-svg-canvas-ssi {
+  min-width: 640px;
+}
+
+.nssi-svg-target-anchor {
+  position: absolute;
+  transform: translateY(-50%);
+  z-index: 40;
+}
+
+.nssi-target-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nssi-target-badge:hover {
+  background-color: #fee2e2;
+  border-color: #f87171;
+}
+
+.nssi-target-inline-input {
+  width: 78px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 2px solid #ef4444;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.18);
 }
 
 /* Data Table & Toolbar */
@@ -822,6 +1285,90 @@
 
 .is-nowrap {
   white-space: nowrap;
+}
+
+/* SSI Data Accordion Table */
+.nssi-acc-col {
+  width: 42px;
+  text-align: center !important;
+}
+
+.nssi-acc-toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.nssi-acc-summary-row {
+  cursor: pointer;
+}
+
+.nssi-acc-summary-row.is-expanded {
+  background-color: #f8fafc;
+}
+
+.nssi-acc-summary-row.is-expanded .nssi-acc-toggle {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.nssi-muted-dash {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.nssi-acc-detail-row:hover {
+  background-color: transparent !important;
+}
+
+.nssi-acc-detail-cell {
+  padding: 0 16px 14px 48px !important;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.nssi-acc-detail-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow-x: auto;
+  background-color: #ffffff;
+}
+
+.nssi-acc-subtable th {
+  background-color: #f1f5f9;
+  padding: 9px 12px;
+  font-size: 0.7rem;
+}
+
+.nssi-acc-subtable td {
+  padding: 9px 12px;
+  font-size: 0.82rem;
+}
+
+.nssi-acc-subtable td.nssi-acc-kendaraan-cell {
+  vertical-align: middle;
+  font-weight: 600;
+  color: #0f172a;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: none;
+  background-color: #ffffff;
+}
+
+.nssi-acc-subtable tbody tr:hover td.nssi-acc-kendaraan-cell {
+  background-color: #ffffff;
+}
+
+.nssi-acc-subtable tbody tr:last-child td {
+  border-bottom: none;
 }
 
 /* Semantic Status Badges (verified WCAG AA) */
@@ -1481,6 +2028,12 @@
   .nssi-month-display {
     min-width: 0;
     flex: 1;
+  }
+
+  .nssi-month-popover {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
   }
 
   .nssi-tabs-header {

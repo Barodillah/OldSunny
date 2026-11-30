@@ -19,7 +19,7 @@ import {
   TOP_SALES_TRADING_CARDS,
   NEXT_RANKED_SALES,
   DEFAULT_SALES_PHOTO,
-  transformSalesFromApi,
+  fetchRankedSalesFromApi,
 } from '../data/salesData.js'
 import './SalesList.css'
 
@@ -47,21 +47,16 @@ export default function SalesList() {
     window.scrollTo(0, 0)
   }, [location.pathname])
 
-  // Fetch data sales dari database MySQL
+  // Fetch data sales terdaftar dan urutkan berdasarkan Sales Rate bulan lalu (min. data 3)
   useEffect(() => {
     let isMounted = true
 
     const fetchSales = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/sales?status=active`)
-        if (!res.ok) throw new Error(`HTTP error ${res.status}`)
-        const json = await res.json()
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          const transformed = transformSalesFromApi(json.data)
-          if (isMounted) {
-            setSalesList(transformed)
-            setHoveredConsultant(transformed[0])
-          }
+        const transformed = await fetchRankedSalesFromApi(API_BASE_URL, 3)
+        if (transformed.length > 0 && isMounted) {
+          setSalesList(transformed)
+          setHoveredConsultant(transformed[0])
         }
       } catch (err) {
         console.warn('Fallback ke data statis sales:', err)
@@ -645,21 +640,21 @@ export default function SalesList() {
                   </div>
                 </div>
 
-                {/* Dual Metric Box Row: CSI Score & PKT Time Rate */}
+                {/* Dual Metric Box Row: SSI Score & PKT Time Rate */}
                 <div className="pop-metrics-row">
                   <div className="pop-metric-box">
-                    <span className="pop-metric-caption">Indeks CSI</span>
+                    <span className="pop-metric-caption">Skor SSI</span>
                     <span className="pop-metric-value">
-                      {hoveredConsultant.csiScore || '-'}
+                      {hoveredConsultant.ssiScore || hoveredConsultant.csiScore || '-'}
                     </span>
-                    <span className="pop-metric-sub">Kepuasan Pelanggan</span>
+                    <span className="pop-metric-sub">Sales Satisfaction Index</span>
                   </div>
                   <div className="pop-metric-box">
                     <span className="pop-metric-caption">PKT Time Rate</span>
                     <span className="pop-metric-value text-emerald">
                       {hoveredConsultant.pktTimeRate || '-'}
                     </span>
-                    <span className="pop-metric-sub">Rata-rata SPK ke PKT</span>
+                    <span className="pop-metric-sub">Rata-rata PDI ke PKT</span>
                   </div>
                 </div>
 
@@ -871,9 +866,9 @@ export default function SalesList() {
                         </strong>
                       </div>
                       <div className="score-pill">
-                        <span className="score-lbl">Audit CSI</span>
+                        <span className="score-lbl">Skor SSI</span>
                         <strong className="score-val">
-                          {(sales.csiScore || '-').split('/')[0].trim()}
+                          {sales.ssiScore || (sales.csiScore || '-').split('/')[0].trim()}
                         </strong>
                       </div>
                       <div className="score-pill">
@@ -992,7 +987,7 @@ export default function SalesList() {
                   </div>
                 </div>
 
-                {/* Metrics: NPS, CSI, PKT Time Rate */}
+                {/* Metrics: NPS, SSI, PKT Time Rate */}
                 <div className="modal-metrics-grid">
                   <div className="modal-metric-card">
                     <span className="modal-metric-label">Skor NPS</span>
@@ -1004,11 +999,11 @@ export default function SalesList() {
                     </span>
                   </div>
                   <div className="modal-metric-card">
-                    <span className="modal-metric-label">Indeks CSI</span>
+                    <span className="modal-metric-label">Skor SSI</span>
                     <span className="modal-metric-number">
-                      {selectedConsultantModal.csiScore || '-'}
+                      {selectedConsultantModal.ssiScore || selectedConsultantModal.csiScore || '-'}
                     </span>
-                    <span className="modal-metric-sub">Customer Service</span>
+                    <span className="modal-metric-sub">Sales Satisfaction Index</span>
                   </div>
                   <div className="modal-metric-card">
                     <span className="modal-metric-label">PKT Time Rate</span>
@@ -1016,7 +1011,7 @@ export default function SalesList() {
                       {selectedConsultantModal.pktTimeRate || '-'}
                     </span>
                     <span className="modal-metric-sub">
-                      Rata-rata SPK ke PKT
+                      Rata-rata PDI ke PKT
                     </span>
                   </div>
                 </div>

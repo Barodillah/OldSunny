@@ -3,14 +3,60 @@ import { calculateTenure, isIsoDate } from '../utils/tenureHelper.js'
 export const DEFAULT_SALES_PHOTO =
   'https://bewhy.id/wp-content/uploads/asset_6ad472d88f4b22.95376401.jpg'
 
+export function normalizeSalesName(name) {
+  return String(name || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, ' ')
+}
+
+export function getPreviousMonthRange(referenceDate = new Date()) {
+  const year = referenceDate.getFullYear()
+  const month = referenceDate.getMonth() // 0-indexed current month
+  const firstPrev = new Date(year, month - 1, 1)
+  const lastPrev = new Date(year, month, 0)
+  const fmt = (dt) =>
+    `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+  return {
+    startDate: fmt(firstPrev),
+    endDate: fmt(lastPrev),
+  }
+}
+
 /**
- * Transform data sales dari API MySQL (PortalSales) ke format komponen publik
- * Skor NPS, Indeks CSI, PKT Time Rate dikosongkan dan bernilai '-'
+ * Transform dan urutkan data sales terdaftar dari API MySQL berdasarkan performa Sales Rate bulan lalu
+ * (urutan: memenuhi minData dulu, lalu skor Sales Rate desc, lalu total unit desc, lalu urutan asal).
  */
-export function transformSalesFromApi(apiSalesList) {
+export function transformSalesFromApi(apiSalesList, salesRateMap = null, minData = 3) {
   if (!Array.isArray(apiSalesList)) return []
 
-  return apiSalesList.map((s, index) => {
+  const enriched = apiSalesList.map((s, originalIdx) => {
+    const rate = salesRateMap ? salesRateMap.get(normalizeSalesName(s.name)) || null : null
+    const rateTotal = rate ? Number(rate.total || 0) : 0
+    const rateSkor = rate ? Number(rate.skor || 0) : -1
+    const tier =
+      rate && rateTotal >= minData ? 0 : rate && rateTotal > 0 ? 1 : 2
+
+    return {
+      s,
+      originalIdx,
+      rate,
+      rateTotal,
+      rateSkor,
+      tier,
+    }
+  })
+
+  if (salesRateMap) {
+    enriched.sort((a, b) => {
+      if (a.tier !== b.tier) return a.tier - b.tier
+      if (b.rateSkor !== a.rateSkor) return b.rateSkor - a.rateSkor
+      if (b.rateTotal !== a.rateTotal) return b.rateTotal - a.rateTotal
+      return a.originalIdx - b.originalIdx
+    })
+  }
+
+  return enriched.map(({ s, rate, rateTotal, rateSkor, tier }, index) => {
     const rankNum = index + 1
     const rankStr = String(rankNum).padStart(2, '0')
     const photo =
@@ -54,6 +100,24 @@ export function transformSalesFromApi(apiSalesList) {
       ? s.phone.replace(/^0/, '62').replace(/[^0-9]/g, '')
       : '6281288347777'
 
+    const npsResponden = rate
+      ? Number(rate.promotor || 0) +
+        Number(rate.passiver || 0) +
+        Number(rate.detraktor || 0)
+      : 0
+    const npsScore =
+      rate && npsResponden > 0 ? String(rate.nps) : '-'
+
+    const ssiScore =
+      rate && rate.ssi_score !== null && rate.ssi_score !== undefined
+        ? Number(rate.ssi_score).toFixed(1).replace(/\.0$/, '')
+        : '-'
+
+    const pktTimeRate =
+      rate && Number(rate.warranty_count || 0) > 0
+        ? `${rate.avg_warranty} Hari`
+        : '-'
+
     return {
       id: s.id || `sales-${rankNum}`,
       rank: rankStr,
@@ -64,13 +128,17 @@ export function transformSalesFromApi(apiSalesList) {
       title: s.position || 'Sales Consultant',
       tenure: dynamicTenure,
       joinedYear,
-      npsScore: '-',
+      npsScore,
       nik: s.nik || 'SNY-SLS-XXXX',
       joinedSince,
       specialization: s.specialization || 'Konsultasi Kendaraan Resmi Mitsubishi',
       photoUrl: photo,
-      csiScore: '-',
-      pktTimeRate: '-',
+      ssiScore,
+      csiScore: ssiScore,
+      pktTimeRate,
+      rateSkor: rate ? rateSkor : null,
+      rateTotal,
+      isQualifiedRate: tier === 0,
       themeStyle,
       whatsappNumber: cleanPhone,
       whatsappMessage: `Halo Bpk/Ibu ${s.name}, saya ingin konsultasi mengenai unit kendaraan resmi di Mitsubishi Sun Margahayu.`,
@@ -79,6 +147,52 @@ export function transformSalesFromApi(apiSalesList) {
       raw: s,
     }
   })
+}
+
+export async function fetchRankedSalesFromApi(apiBaseUrl, minData = 3) {
+  const cleanBase = String(apiBaseUrl || '').replace(/\/+$/, '')
+  const { startDate, endDate } = getPreviousMonthRange()
+
+  const [salesRes, rateRes] = await Promise.allSettled([
+    fetch(`${cleanBase}/sales?status=active`),
+    fetch(
+      `${cleanBase}/portal/sales-rate?start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}`
+    ),
+  ])
+
+  if (salesRes.status !== 'fulfilled' || !salesRes.value.ok) {
+    throw new Error(
+      `HTTP error ${salesRes.status === 'fulfilled' ? salesRes.value.status : 'network'}`
+    )
+  }
+
+  const salesJson = await salesRes.value.json()
+  if (!salesJson.success || !Array.isArray(salesJson.data) || salesJson.data.length === 0) {
+    return []
+  }
+
+  let salesRateMap = null
+  if (rateRes.status === 'fulfilled' && rateRes.value.ok) {
+    try {
+      const rateJson = await rateRes.value.json()
+      const spvList = rateJson?.data?.spv_data
+      if (Array.isArray(spvList)) {
+        salesRateMap = new Map()
+        for (const spv of spvList) {
+          for (const sale of spv.sales_list || []) {
+            const key = normalizeSalesName(sale.sales)
+            if (key && !salesRateMap.has(key)) {
+              salesRateMap.set(key, sale)
+            }
+          }
+        }
+      }
+    } catch {
+      salesRateMap = null
+    }
+  }
+
+  return transformSalesFromApi(salesJson.data, salesRateMap, minData)
 }
 
 export const TOP_SALES_TRADING_CARDS = [
@@ -97,6 +211,7 @@ export const TOP_SALES_TRADING_CARDS = [
     joinedSince: 'Bergabung sejak 2020',
     specialization: 'SUV & Varian Hybrid',
     photoUrl: DEFAULT_SALES_PHOTO,
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     themeStyle: 'card-cream-hero',
@@ -119,6 +234,7 @@ export const TOP_SALES_TRADING_CARDS = [
     joinedSince: 'Bergabung sejak 2022',
     specialization: 'Family MPV & Crossover',
     photoUrl: DEFAULT_SALES_PHOTO,
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     themeStyle: 'card-dark',
@@ -141,6 +257,7 @@ export const TOP_SALES_TRADING_CARDS = [
     joinedSince: 'Bergabung sejak 2023',
     specialization: 'Uji Jalan & Pembiayaan Syariah',
     photoUrl: DEFAULT_SALES_PHOTO,
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     themeStyle: 'card-accent-red',
@@ -165,6 +282,7 @@ export const NEXT_RANKED_SALES = [
     photoUrl: DEFAULT_SALES_PHOTO,
     initials: 'SR',
     npsScore: '-',
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     whatsappNumber: '6281122334455',
@@ -185,6 +303,7 @@ export const NEXT_RANKED_SALES = [
     photoUrl: DEFAULT_SALES_PHOTO,
     initials: 'DN',
     npsScore: '-',
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     whatsappNumber: '6281233445566',
@@ -205,6 +324,7 @@ export const NEXT_RANKED_SALES = [
     photoUrl: DEFAULT_SALES_PHOTO,
     initials: 'AP',
     npsScore: '-',
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     whatsappNumber: '6281355667788',
@@ -225,6 +345,7 @@ export const NEXT_RANKED_SALES = [
     photoUrl: DEFAULT_SALES_PHOTO,
     initials: 'FM',
     npsScore: '-',
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     whatsappNumber: '6281466778899',
@@ -245,6 +366,7 @@ export const NEXT_RANKED_SALES = [
     photoUrl: DEFAULT_SALES_PHOTO,
     initials: 'HW',
     npsScore: '-',
+    ssiScore: '-',
     csiScore: '-',
     pktTimeRate: '-',
     whatsappNumber: '6281577889900',
