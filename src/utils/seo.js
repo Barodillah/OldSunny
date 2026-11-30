@@ -32,7 +32,7 @@ export const PAGE_SEO_CONFIG = {
       'Daftar lengkap harga OTR, promo, dan spesifikasi lini kendaraan Mitsubishi Bekasi: Destinator, New Xforce, New Pajero Sport, Xpander, Xpander Cross, Triton, L300, dan Fuso.',
     keywords:
       'harga mobil mitsubishi bekasi, pajero sport bekasi, mitsubishi xforce, mitsubishi destinator, promo xpander bekasi, simulasi kredit mitsubishi',
-    image: 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+    image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
     breadcrumbName: 'Katalog Kendaraan',
   },
   '/vehicle-list': {
@@ -41,7 +41,7 @@ export const PAGE_SEO_CONFIG = {
       'Daftar lengkap harga OTR, promo, dan spesifikasi lini kendaraan Mitsubishi Bekasi: Destinator, New Xforce, New Pajero Sport, Xpander, Xpander Cross, Triton, L300, dan Fuso.',
     keywords:
       'harga mobil mitsubishi bekasi, pajero sport bekasi, mitsubishi xforce, mitsubishi destinator, promo xpander bekasi, simulasi kredit mitsubishi',
-    image: 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+    image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
     canonicalPath: '/vehicles',
     breadcrumbName: 'Katalog Kendaraan',
   },
@@ -204,7 +204,7 @@ export const PAGE_SEO_CONFIG = {
       'Kumpulan artikel otomotif terkini, tips perawatan mobil, review unit Mitsubishi, dan pengumuman program dealer Sun Margahayu.',
     keywords:
       'berita mitsubishi, tips otomotif mitsubishi, review xforce bekasi, artikel dealer sun margahayu',
-    image: 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+    image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
     breadcrumbName: 'Berita & Edukasi',
   },
   '/contact': {
@@ -802,14 +802,14 @@ export function getVehicleCatalogSchema() {
     },
     {
       name: 'Mitsubishi New Xforce',
-      image: 'https://csdwindo.com/wp-content/uploads/newxforcetr.png',
+      image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp',
       lowPrice: 388000000,
       highPrice: 460000000,
       bodyType: 'Compact SUV',
     },
     {
       name: 'Mitsubishi New Xpander',
-      image: 'https://csdwindo.com/media/mmksi/xpander.png',
+      image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d31785653d8.09892427.webp',
       lowPrice: 274500000,
       highPrice: 348000000,
       bodyType: 'MPV',
@@ -823,7 +823,7 @@ export function getVehicleCatalogSchema() {
     },
     {
       name: 'Mitsubishi New Pajero Sport',
-      image: 'https://csdwindo.com/media/mmksi/pajero.png',
+      image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d3178569535.28223536.webp',
       lowPrice: 591000000,
       highPrice: 794000000,
       bodyType: 'SUV',
@@ -837,7 +837,7 @@ export function getVehicleCatalogSchema() {
     },
     {
       name: 'Mitsubishi Colt L300 Euro 4',
-      image: 'https://csdwindo.com/media/mmksi/l300.png',
+      image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856c580.51346814.webp',
       lowPrice: 255000000,
       highPrice: 260000000,
       bodyType: 'Commercial Pickup',

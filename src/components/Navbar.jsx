@@ -48,7 +48,7 @@ const NAV_MEGA_MENUS = {
         label: 'Jelajahi Layanan Kami',
         to: '/#layanan',
         sectionId: 'layanan',
-        image: 'https://bewhy.id/wp-content/uploads/url_6acf48b4e326b2.90529833.webp'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699ef96d3.47970593.webp'
       }
     ]
   },
@@ -57,17 +57,17 @@ const NAV_MEGA_MENUS = {
     title: 'One Service Standard',
     acronym: 'O',
     rest: 'ne Service Standard',
-    defaultImage: 'https://bewhy.id/wp-content/uploads/asset_6ad20f3f4c1a78.73235556.jpeg',
+    defaultImage: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699eff306.81810493.webp',
     links: [
       {
         label: 'Tim Dealer Kami',
         to: '/organization',
-        image: 'https://bewhy.id/wp-content/uploads/asset_6ad20f3f4c1a78.73235556.jpeg'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699eff306.81810493.webp'
       },
       {
         label: 'Sales of The Month',
         to: '/sales',
-        image: 'https://bewhy.id/wp-content/uploads/url_6ab0a0964447f8.27266986.png'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699ef7289.45802049.webp'
       },
       {
         label: 'Peringatan Sales Nonaktif',
@@ -98,7 +98,7 @@ const NAV_MEGA_MENUS = {
         label: 'Model Favorit',
         to: '/#kendaraan',
         sectionId: 'kendaraan',
-        image: 'https://csdwindo.com/wp-content/uploads/newxforcetr.png'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp'
       },
       {
         label: 'Promo & Event Spesial',
@@ -134,7 +134,7 @@ const NAV_MEGA_MENUS = {
         label: 'Sunny Virtual Assistant 24/7',
         to: '/#sunny-assistant',
         action: 'sunny-assistant',
-        image: 'https://bewhy.id/wp-content/uploads/asset_6ad35b160330c6.97658223.png'
+        image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699ef5021.84514368.webp'
       },
       {
         label: 'Riwayat Chat Sunny',

@@ -44,14 +44,14 @@ $staticRoutes = [
     '/vehicles' => [
         'title' => 'Katalog Mobil Mitsubishi | Harga OTR & Spesifikasi Sun Margahayu',
         'desc' => 'Daftar lengkap harga OTR, promo, dan spesifikasi lini kendaraan Mitsubishi Bekasi: Destinator, New Xforce, New Pajero Sport, Xpander, Xpander Cross, Triton, L300, dan Fuso.',
-        'image' => 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
         'keywords' => 'harga mobil mitsubishi bekasi, pajero sport bekasi, mitsubishi xforce, mitsubishi destinator, promo xpander bekasi',
         'canonical' => '/vehicles',
     ],
     '/vehicle-list' => [
         'title' => 'Katalog Mobil Mitsubishi | Harga OTR & Spesifikasi Sun Margahayu',
         'desc' => 'Daftar lengkap harga OTR, promo, dan spesifikasi lini kendaraan Mitsubishi Bekasi: Destinator, New Xforce, New Pajero Sport, Xpander, Xpander Cross, Triton, L300, dan Fuso.',
-        'image' => 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
         'keywords' => 'harga mobil mitsubishi bekasi, pajero sport bekasi, mitsubishi xforce, mitsubishi destinator, promo xpander bekasi',
         'canonical' => '/vehicles',
     ],
@@ -170,7 +170,7 @@ $staticRoutes = [
     '/news' => [
         'title' => 'Berita, Edukasi Otomotif & Update Resmi | Mitsubishi Sun Margahayu',
         'desc' => 'Kumpulan artikel otomotif terkini, tips perawatan mobil, review unit Mitsubishi, dan pengumuman program dealer Sun Margahayu.',
-        'image' => 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
         'keywords' => 'berita mitsubishi, tips otomotif mitsubishi, review xforce bekasi',
         'canonical' => '/news',
     ],
@@ -215,12 +215,12 @@ $vehiclePreviews = [
     'xforce' => [
         'title' => 'Mitsubishi New Xforce & HEV Hybrid | Harga OTR Mulai Rp 388 Juta',
         'desc' => 'Eksplorasi fitur Diamond Sense, varian HEV Hybrid & Ultimate, serta simulasi kredit Mitsubishi New Xforce di Sun Margahayu Bekasi.',
-        'image' => 'https://csdwindo.com/wp-content/uploads/newxforcetr.png',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp',
     ],
     'xpander' => [
         'title' => 'Mitsubishi New Xpander | Harga OTR Mulai Rp 274,5 Juta - Sun Margahayu',
         'desc' => 'MPV keluarga favorit dengan kenyamanan suspensi terbaik. Cek harga OTR Bekasi, promo bunga 0%, dan paket SMART di Sun Margahayu.',
-        'image' => 'https://csdwindo.com/media/mmksi/xpander.png',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d31785653d8.09892427.webp',
     ],
     'xpander_cross' => [
         'title' => 'Mitsubishi New Xpander Cross | Harga OTR Mulai Rp 348 Juta - Sun Margahayu',
@@ -230,7 +230,7 @@ $vehiclePreviews = [
     'pajero' => [
         'title' => 'Mitsubishi New Pajero Sport | Harga OTR Mulai Rp 591 Juta - Sun Margahayu',
         'desc' => 'SUV tangguh berkelas Dakar Ultimate 4x4 & 4x2. Cek promo cashback, ketersediaan warna, dan jadwalkan test drive di Mitsubishi Sun Margahayu.',
-        'image' => 'https://csdwindo.com/media/mmksi/pajero.png',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d3178569535.28223536.webp',
     ],
     'triton' => [
         'title' => 'Mitsubishi All New Triton 4x4 | Harga OTR Mulai Rp 340 Juta - Sun Margahayu',
@@ -240,7 +240,7 @@ $vehiclePreviews = [
     'l300' => [
         'title' => 'Mitsubishi Colt L300 Euro 4 | Harga OTR Mulai Rp 255 Juta - Sun Margahayu',
         'desc' => 'Legenda niaga mesin Euro 4 bertenaga dan irit BBM dengan daya angkut kargo ekstra luas. Tersedia promo DP ringan di Bekasi.',
-        'image' => 'https://csdwindo.com/media/mmksi/l300.png',
+        'image' => 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856c580.51346814.webp',
     ],
 ];
 
@@ -289,7 +289,8 @@ if (preg_match('~^/(?:news|article)/([^/?#]+)~', $normalizedPath, $matches)) {
             $pdo = new PDO($dsn, $dbUser, $dbPass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 2
+                PDO::ATTR_TIMEOUT => 2,
+                PDO::ATTR_PERSISTENT => true
             ]);
 
             $stmt = $pdo->prepare('SELECT * FROM articles WHERE slug = ? OR id = ? LIMIT 1');

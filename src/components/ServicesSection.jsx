@@ -108,7 +108,7 @@ export default function ServicesSection({ onOpenAiWithService }) {
       statusNote: 'Suku Bunga & DP Transparan',
       icon: HiOutlineCalculator,
       accent: 'sunset',
-      imageUrl: 'https://bewhy.id/wp-content/uploads/url_6ab0a0964447f8.27266986.png',
+      imageUrl: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699ef7289.45802049.webp',
       summary: 'Kalkulasi uang muka (DP), angsuran bulanan, dan suku bunga resmi lembaga pembiayaan terdaftar dan diawasi OJK.',
       details: [
         'Transparansi suku bunga per tahun tanpa mark-up provisi rahasia dealer',

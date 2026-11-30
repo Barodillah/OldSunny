@@ -1068,6 +1068,7 @@ export default function PortalSalesSurvey() {
 
   const [typeFilter, setTypeFilter] = useState('Passenger Car')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
   const [filterBelum, setFilterBelum] = useState(false)
   const [selectedMonth, setSelectedMonth] = useState(() => {
     const now = new Date()
@@ -1103,14 +1104,21 @@ export default function PortalSalesSurvey() {
     return () => document.removeEventListener('mousedown', handleOutside)
   }, [])
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
   const fetchSurveyItems = useCallback(async () => {
     setIsLoading(true)
     try {
       const params = new URLSearchParams()
       params.append('mode', 'survey')
       if (typeFilter !== 'all') params.append('type', typeFilter)
-      if (searchQuery.trim()) {
-        params.append('search', searchQuery.trim())
+      if (debouncedSearchQuery.trim()) {
+        params.append('search', debouncedSearchQuery.trim())
       } else if (filterBelum) {
         params.append('filter_belum', '1')
       } else if (selectedMonth) {
@@ -1133,7 +1141,7 @@ export default function PortalSalesSurvey() {
     } finally {
       setIsLoading(false)
     }
-  }, [typeFilter, searchQuery, filterBelum, selectedMonth, showToast])
+  }, [typeFilter, debouncedSearchQuery, filterBelum, selectedMonth, showToast])
 
   useEffect(() => {
     fetchSurveyItems()

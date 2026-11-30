@@ -55,7 +55,7 @@ const VEHICLE_META = {
     category: 'Family MPV',
     badge: 'POPULAR CHOICE',
     tagline: 'Kustomisasi resmi MPV terfavorit Indonesia, teruji presisi dan aman garansi.',
-    image: 'https://csdwindo.com/wp-content/uploads/newxforcetr.png'
+    image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp'
   },
   Xpander_Cross: {
     name: 'Mitsubishi New Xpander Cross',
@@ -79,7 +79,7 @@ const VEHICLE_META = {
     category: 'Dynamic Compact SUV',
     badge: 'MODERN COMPACT',
     tagline: 'Styling aerodinamis futuristik dengan perlindungan soket OEM plug and play.',
-    image: 'https://csdwindo.com/wp-content/uploads/newxforcetr.png'
+    image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp'
   }
 }
 

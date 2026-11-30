@@ -34,13 +34,13 @@ const DEFAULT_FEATURED_VEHICLES = [
     id: 'new_xforce',
     name: 'NEW XFORCE',
     priceFormatted: 'Rp 388.000.000',
-    imageUrl: 'https://csdwindo.com/wp-content/uploads/newxforcetr.png',
+    imageUrl: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp',
   },
   {
     id: 'destinator',
     name: 'DESTINATOR',
     priceFormatted: 'Rp 402.000.000',
-    imageUrl: 'https://csdwindo.com/media/mmksi/destinator.png',
+    imageUrl: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d3178559f58.92034821.webp',
   },
   {
     id: 'new_xpander_cross',
@@ -78,7 +78,7 @@ export default function FeaturedVehiclesSection({ onSelectTestDrive }) {
                 id: key,
                 name: car.name || meta.name,
                 priceFormatted: minPrice ? formatIDR(minPrice) : 'Harga Menyesuaikan',
-                imageUrl: car.image || 'https://csdwindo.com/wp-content/uploads/newxforcetr.png',
+                imageUrl: car.image || 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp',
                 minPrice
               }
             })
@@ -104,11 +104,11 @@ export default function FeaturedVehiclesSection({ onSelectTestDrive }) {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="featured-video-bg-media"
         >
           <source
-            src="https://bewhy.id/wp-content/uploads/url_6acb321e18d7d3.92845255.mp4"
+            src="https://cssunmotor.com/wp-content/uploads/asset_6b0d3178537378.82606263.mp4"
             type="video/mp4"
           />
         </video>

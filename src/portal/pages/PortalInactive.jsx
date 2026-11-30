@@ -18,6 +18,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost/OldSunny/
 export default function PortalInactive() {
   const [activeTab, setActiveTab] = useState('all') // 'all' | 'employee' | 'sales'
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [loading, setLoading] = useState(true)
   const [inactiveData, setInactiveData] = useState({ employees: [], sales: [] })
   const [counts, setCounts] = useState({ employees: 0, sales: 0, total: 0 })
@@ -31,13 +32,20 @@ export default function PortalInactive() {
   const [targetSpvId, setTargetSpvId] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
   // Fetch inactive records
   const fetchInactive = useCallback(async () => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
       params.append('type', activeTab)
-      if (searchTerm.trim()) params.append('search', searchTerm.trim())
+      if (debouncedSearchTerm.trim()) params.append('search', debouncedSearchTerm.trim())
 
       const res = await fetch(`${API_BASE_URL}/inactive?${params.toString()}`)
       const json = await res.json()
@@ -51,7 +59,7 @@ export default function PortalInactive() {
     } finally {
       setLoading(false)
     }
-  }, [activeTab, searchTerm])
+  }, [activeTab, debouncedSearchTerm])
 
   // Fetch active supervisors (in case we need to reactivate sales and reassign SPV)
   const fetchSupervisors = useCallback(async () => {

@@ -172,7 +172,7 @@ export default function PortalPriceList() {
     }
 
     const priceNum = parseInt(String(newModelForm.price).replace(/[^0-9]/g, ''), 10) || 300000000
-    const fallbackImage = 'https://csdwindo.com/wp-content/uploads/newxforcetr.png'
+    const fallbackImage = 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp'
 
     const newCarData = {
       name: nameTrimmed,

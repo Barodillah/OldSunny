@@ -67,6 +67,7 @@ if (!function_exists('sunnyConnectPdo')) {
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_TIMEOUT => 2,
+                    PDO::ATTR_PERSISTENT => true,
                 ]);
                 $cachedPdo = $pdo;
                 return $pdo;
@@ -352,7 +353,7 @@ if (!function_exists('sunnyExtractVehicleSummaries')) {
                 'key' => $key,
                 'name' => $meta['name'],
                 'bodyType' => $meta['bodyType'],
-                'image' => $info['image'] ?? 'https://cssunmotor.com/wp-content/uploads/url_6ab0a0771891e7.52336063.webp',
+                'image' => $info['image'] ?? 'https://cssunmotor.com/wp-content/uploads/asset_6b0d317856f8e3.35253896.webp',
                 'min_price' => $minP,
                 'max_price' => $maxP,
                 'min_formatted' => sunnyFormatRupiah($minP),

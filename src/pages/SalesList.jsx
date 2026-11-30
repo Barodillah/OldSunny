@@ -372,7 +372,7 @@ export default function SalesList() {
             playsInline
           >
             <source
-              src="https://bewhy.id/wp-content/uploads/asset_6ad1f10e16a491.82974221.mp4"
+              src="https://cssunmotor.com/wp-content/uploads/asset_6b0d3178502d59.25930493.mp4"
               type="video/mp4"
             />
           </video>

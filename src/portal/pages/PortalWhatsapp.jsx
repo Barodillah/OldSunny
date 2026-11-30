@@ -180,21 +180,6 @@ async function buildH30MenitMessage(item) {
   return pesan
 }
 
-async function buildPktMessage(item) {
-  const salam = getSalam()
-  const sapaan = await guessGender(item.nama)
-  const rangkaVal = item.no_rangka || item.rangka || '-'
-  let pesan = `${salam} ${sapaan} *${item.nama}*,\n\n`
-  pesan += `Terima kasih telah melakukan pembelian kendaraan *${item.kendaraan}* dengan nomor rangka *${rangkaVal}*.\n\n`
-  pesan += `Saya ingin menanyakan bagaimana pelayanan sales kami:\n`
-  pesan += `- Apakah sales kami sudah menjelaskan fitur-fitur kendaraannya?\n`
-  pesan += `- Apakah ${sapaan} puas dan merasa terbantu dengan pelayanan sales kami?\n`
-  pesan += `- Apakah sales mengikuti proses penyerahan kendaraan?\n`
-  pesan += `- Apakah ${sapaan} ada saran atau masukan untuk pelayanan sales kami?\n\n`
-  pesan += `Jika ada kendala atau ingin booking service bisa hubungi kami dengan membalas pesan ini, atau melalui SUNNY dengan layanan 24 jam.`
-  return pesan
-}
-
 async function buildStnkMessage(item) {
   const salam = getSalam()
   const sapaan = 'Bapak/Ibu'
@@ -249,7 +234,7 @@ function getBadgeClass(status) {
   if (s === 'REQUEST') return 'dbk-status-badge dbk-status-request'
   if (s === 'UBAH') return 'dbk-status-badge dbk-status-ubah'
   if (s === 'BOOKING') return 'dbk-status-badge dbk-status-booking'
-  if (s === 'PKT' || s === 'PERLU FOLLOW UP' || s === 'READY') return 'dbk-status-badge dbk-status-datang'
+  if (s === 'PERLU FOLLOW UP' || s === 'READY') return 'dbk-status-badge dbk-status-datang'
   return 'dbk-status-badge dbk-status-request'
 }
 
@@ -282,7 +267,6 @@ export default function PortalWhatsapp() {
   const [konfirmasiData, setKonfirmasiData] = useState([])
   const [h1Data, setH1Data] = useState([])
   const [h30Data, setH30Data] = useState([])
-  const [pktData, setPktData] = useState([])
   const [pajakStnkData, setPajakStnkData] = useState([])
   const [bpkbReadyData, setBpkbReadyData] = useState([])
 
@@ -330,7 +314,6 @@ export default function PortalWhatsapp() {
         setKonfirmasiData(json.data.konfirmasi || [])
         setH1Data(json.data.h1 || [])
         setH30Data(json.data.h30 || [])
-        setPktData(json.data.pkt || [])
         setPajakStnkData(json.data.pajak_stnk || [])
         setBpkbReadyData(json.data.bpkb_ready || [])
       }
@@ -448,23 +431,6 @@ export default function PortalWhatsapp() {
 
       openWhatsapp(item.phone || item.telp, pesan)
       showToast(`WA Reschedule dikirim ke ${item.nama}`)
-    } catch {
-      showToast('Gagal memproses pesan WA', 'error')
-    } finally {
-      setUpdatingIds((prev) => {
-        const next = new Set(prev)
-        next.delete(item.id)
-        return next
-      })
-    }
-  }
-
-  const handlePkt = async (item) => {
-    setUpdatingIds((prev) => new Set(prev).add(item.id))
-    try {
-      const msg = await buildPktMessage(item)
-      openWhatsapp(item.phone || item.telp, msg)
-      showToast(`WA PKT dikirim ke ${item.nama}`)
     } catch {
       showToast('Gagal memproses pesan WA', 'error')
     } finally {
@@ -667,7 +633,6 @@ export default function PortalWhatsapp() {
     { key: 'Konfirmasi', label: 'Konfirmasi', count: konfirmasiData.length },
     { key: 'H-1', label: 'H-1', count: h1Data.length },
     { key: 'H-30 Menit', label: 'H-30 Menit', count: h30Data.length },
-    { key: 'H+2 PKT', label: 'H+2 PKT', count: pktData.length },
     { key: 'Pajak STNK', label: 'Pajak STNK', count: pajakStnkData.length },
     { key: 'BPKB Ready', label: 'BPKB Ready', count: bpkbReadyData.length },
     { key: 'Blast Manual', label: 'Blast Manual', count: blastData.length }
@@ -680,15 +645,13 @@ export default function PortalWhatsapp() {
         ? h1Data
         : activeTab === 'H-30 Menit'
           ? h30Data
-          : activeTab === 'H+2 PKT'
-            ? pktData
-            : activeTab === 'Pajak STNK'
-              ? pajakStnkData
-              : activeTab === 'BPKB Ready'
-                ? bpkbReadyData
-                : activeTab === 'Blast Manual'
-                  ? blastData
-                  : []
+          : activeTab === 'Pajak STNK'
+            ? pajakStnkData
+            : activeTab === 'BPKB Ready'
+              ? bpkbReadyData
+              : activeTab === 'Blast Manual'
+                ? blastData
+                : []
 
   const displayData = [...currentData]
   if (activeTab === 'H-30 Menit') {
@@ -707,7 +670,6 @@ export default function PortalWhatsapp() {
     if (activeTab === 'Konfirmasi') handleKonfirmasi(item)
     else if (activeTab === 'H-1') handleH1(item)
     else if (activeTab === 'H-30 Menit') handleH30(item)
-    else if (activeTab === 'H+2 PKT') handlePkt(item)
     else if (activeTab === 'Pajak STNK') handlePajakStnk(item)
     else if (activeTab === 'BPKB Ready') handleBpkbReady(item)
     else if (activeTab === 'Blast Manual') handleSendBlast(item)
@@ -730,7 +692,7 @@ export default function PortalWhatsapp() {
           <div className="dbk-header-text">
             <h1 className="dbk-title">Panel Whatsapp</h1>
             <p className="dbk-subtitle">
-              Follow-up WhatsApp untuk konfirmasi booking service, H-1, H-30 menit, survey PKT, pajak STNK, dan BPKB.
+              Follow-up WhatsApp untuk konfirmasi booking service, H-1, H-30 menit, pajak STNK, dan BPKB.
             </p>
           </div>
         </div>
@@ -786,31 +748,25 @@ export default function PortalWhatsapp() {
         {activeTab !== 'Blast Manual' && (
           <div className="pwa-grid-head">
             <div>
-              {activeTab === 'H+2 PKT'
-                ? 'FU'
-                : activeTab === 'Pajak STNK'
-                  ? 'Sisa'
-                  : activeTab === 'BPKB Ready'
-                    ? 'Info'
-                    : 'Jam'}
+              {activeTab === 'Pajak STNK'
+                ? 'Sisa'
+                : activeTab === 'BPKB Ready'
+                  ? 'Info'
+                  : 'Jam'}
             </div>
             <div>
-              {activeTab === 'H+2 PKT'
-                ? 'Warranty'
-                : activeTab === 'Pajak STNK'
-                  ? 'Jatuh Tempo'
-                  : 'Tanggal'}
+              {activeTab === 'Pajak STNK'
+                ? 'Jatuh Tempo'
+                : 'Tanggal'}
             </div>
             <div>Nama</div>
             <div>Kendaraan</div>
             <div>
-              {activeTab === 'H+2 PKT'
-                ? 'Sales'
-                : activeTab === 'Pajak STNK'
-                  ? 'TNKB (5 Thn)'
-                  : activeTab === 'BPKB Ready'
-                    ? 'Sales / SPV'
-                    : 'Service'}
+              {activeTab === 'Pajak STNK'
+                ? 'TNKB (5 Thn)'
+                : activeTab === 'BPKB Ready'
+                  ? 'Sales / SPV'
+                  : 'Service'}
             </div>
             <div>Status</div>
             <div style={{ textAlign: 'right' }}>Aksi</div>
@@ -859,7 +815,6 @@ export default function PortalWhatsapp() {
                 {activeTab === 'Konfirmasi' && 'Tidak ada booking dengan status REQUEST / UBAH.'}
                 {activeTab === 'H-1' && 'Tidak ada booking BOOKING untuk besok.'}
                 {activeTab === 'H-30 Menit' && 'Tidak ada booking BOOKING untuk hari ini.'}
-                {activeTab === 'H+2 PKT' && 'Tidak ada data survey PKT dengan umur WA kurang dari 3 hari.'}
                 {activeTab === 'Pajak STNK' && 'Tidak ada konsumen yang perlu diingatkan pajak STNK dalam 30 hari ke depan.'}
               </p>
             </div>
@@ -959,20 +914,8 @@ export default function PortalWhatsapp() {
               const nowJakartaRender = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }))
               const isEarlyH1 = activeTab === 'H-1' && nowJakartaRender.getHours() < 15
               const isPast15 = nowJakartaRender.getHours() >= 15
-              const isPktTab = activeTab === 'H+2 PKT'
               const isStnkTab = activeTab === 'Pajak STNK'
               const isBpkbTab = activeTab === 'BPKB Ready'
-
-              let diffDays = item.diff_days ?? 0
-              if (isPktTab && waDateVal && item.diff_days === undefined) {
-                const nowJakarta = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }))
-                nowJakarta.setHours(0, 0, 0, 0)
-                const wa = new Date(waDateVal + 'T00:00:00+07:00')
-                wa.setHours(0, 0, 0, 0)
-                if (!Number.isNaN(wa.getTime())) {
-                  diffDays = Math.floor((nowJakarta - wa) / (1000 * 60 * 60 * 24))
-                }
-              }
 
               const stnkDays = item.stnk_days ?? 0
               const tnkbDays = item.tnkb_days ?? 0
@@ -983,10 +926,8 @@ export default function PortalWhatsapp() {
                   className={`pwa-grid-row ${passed ? 'is-passed' : ''}`}
                 >
                   <div>
-                    {!isPktTab && !isStnkTab && !isBpkbTab ? (
+                    {!isStnkTab && !isBpkbTab ? (
                       <span className="dbk-jam-pill">{jamVal}</span>
-                    ) : isPktTab ? (
-                      <span className="dbk-status-badge dbk-status-request">H+2</span>
                     ) : isStnkTab ? (
                       <span className="dbk-status-badge dbk-status-ubah">{stnkDays} hari</span>
                     ) : (
@@ -996,18 +937,14 @@ export default function PortalWhatsapp() {
 
                   <div>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: '#111111' }}>
-                      {isPktTab
-                        ? formatTanggal(waDateVal)
-                        : isStnkTab
-                          ? formatTanggal(stnkVal)
-                          : formatTanggal(waDateVal || tglVal)}
+                      {isStnkTab
+                        ? formatTanggal(stnkVal)
+                        : formatTanggal(waDateVal || tglVal)}
                     </div>
                     <div style={{ fontSize: 10.5, color: '#9ca3af', marginTop: 1 }}>
-                      {isPktTab
-                        ? getHariIndonesia(waDateVal)
-                        : isStnkTab
-                          ? ''
-                          : getHariIndonesia(waDateVal || tglVal)}
+                      {isStnkTab
+                        ? ''
+                        : getHariIndonesia(waDateVal || tglVal)}
                     </div>
                   </div>
 
@@ -1022,14 +959,12 @@ export default function PortalWhatsapp() {
                   <div>
                     <div className="dbk-kendaraan-text">{item.kendaraan || 'Tidak Diketahui'}</div>
                     <div style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: '#6b7280', marginTop: 2 }}>
-                      {isPktTab || isBpkbTab ? rangkaVal : nopolVal}
+                      {isBpkbTab ? rangkaVal : nopolVal}
                     </div>
                   </div>
 
                   <div>
-                    {isPktTab ? (
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#1f2937' }}>{item.sales || item.salesman || '-'}</div>
-                    ) : isStnkTab ? (
+                    {isStnkTab ? (
                       <div>
                         <div style={{ fontSize: 12.5, fontWeight: 700, color: '#1f2937' }}>
                           {tnkbVal ? formatTanggal(tnkbVal) : '-'}
@@ -1059,11 +994,6 @@ export default function PortalWhatsapp() {
                     <span className={getBadgeClass(isStnkTab ? 'STNK' : isBpkbTab ? item.bpkb : item.status)}>
                       {isStnkTab ? 'STNK' : isBpkbTab ? item.bpkb : item.status || 'REQUEST'}
                     </span>
-                    {isPktTab && (
-                      <div style={{ fontSize: 10.5, fontWeight: 700, color: '#2563eb', marginTop: 3 }}>
-                        Umur: {diffDays} Hari
-                      </div>
-                    )}
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

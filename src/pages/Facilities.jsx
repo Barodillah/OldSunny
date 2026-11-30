@@ -116,7 +116,7 @@ export default function Facilities({ onOpenAiChat }) {
       id: 'noah-coffee',
       title: 'Voucher Noach Coffee Eksklusif',
       tag: 'Specialty Coffee & Pastry',
-      image: 'https://bewhy.id/wp-content/uploads/url_6ad2dd787306e5.19436225.jpg',
+      image: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699efc3c0.80304750.webp',
       lead: 'Kerja sama istimewa bersama cafe artisan Noach Coffee untuk menghadirkan seduhan kopi arabika pilihan secara cuma-cuma.',
       points: [
         'Voucher kopi spesialti gratis untuk setiap pelanggan servis berkala',

@@ -48,6 +48,7 @@ export default function PortalLeads() {
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [selectedType, setSelectedType] = useState(initialType)
   const [selectedStatus, setSelectedStatus] = useState(initialStatus)
   const [typeCounts, setTypeCounts] = useState({
@@ -303,6 +304,13 @@ export default function PortalLeads() {
     setSelectedStatus(qStatus)
   }, [searchParams])
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
   // Fetch leads from database
   const fetchLeads = useCallback(async () => {
     setLoading(true)
@@ -310,7 +318,7 @@ export default function PortalLeads() {
       const params = new URLSearchParams()
       if (selectedType && selectedType !== 'all') params.append('type', selectedType)
       if (selectedStatus && selectedStatus !== 'all') params.append('status', selectedStatus)
-      if (searchTerm.trim()) params.append('search', searchTerm.trim())
+      if (debouncedSearchTerm.trim()) params.append('search', debouncedSearchTerm.trim())
 
       const res = await fetch(`${API_BASE_URL}/ai/leads?${params.toString()}`)
       const json = await res.json()
@@ -326,7 +334,7 @@ export default function PortalLeads() {
     } finally {
       setLoading(false)
     }
-  }, [selectedType, selectedStatus, searchTerm])
+  }, [selectedType, selectedStatus, debouncedSearchTerm])
 
   useEffect(() => {
     fetchLeads()

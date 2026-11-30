@@ -12,7 +12,7 @@ import { RiCarLine, RiCustomerService2Line } from 'react-icons/ri'
 import SimulasiKreditModal from './SimulasiKreditModal'
 import { openSunnyChat } from '../utils/sunnySessionStorage.js'
 
-const HERO_BG_VIDEO_URL = 'https://bewhy.id/wp-content/uploads/asset_6ad1ee0c638789.59406921.mp4'
+const HERO_BG_VIDEO_URL = 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699edea30.89571169.mp4'
 
 export default function HeroSection({ onSelectService, onSelectEmergency, onSelectTrust, onSelectSunny }) {
   const navigate = useNavigate()
@@ -65,7 +65,7 @@ export default function HeroSection({ onSelectService, onSelectEmergency, onSele
       icon: RiCustomerService2Line,
       badge: 'ASISTEN 24/7',
       accentColor: '#E3000C',
-      imageUrl: 'https://bewhy.id/wp-content/uploads/asset_6ad35b160330c6.97658223.png',
+      imageUrl: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699ef5021.84514368.webp',
       angle: -12,
       yOffset: 46,
     },
@@ -98,7 +98,7 @@ export default function HeroSection({ onSelectService, onSelectEmergency, onSele
       icon: HiOutlineCalculator,
       badge: 'FLEXIBLE',
       accentColor: '#FDC700',
-      imageUrl: 'https://bewhy.id/wp-content/uploads/url_6ab0a0964447f8.27266986.png',
+      imageUrl: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699ef7289.45802049.webp',
       angle: 2,
       yOffset: -4,
     },

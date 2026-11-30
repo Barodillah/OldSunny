@@ -270,10 +270,10 @@ export default function Vehicles() {
             muted
             loop
             playsInline
-            poster="https://csdwindo.com/wp-content/uploads/newxforcetr.png"
+            poster="https://cssunmotor.com/wp-content/uploads/asset_6b0d317855dac3.76850218.webp"
           >
             <source
-              src="https://bewhy.id/wp-content/uploads/asset_6ad1bff9cbc285.84139036.mp4"
+              src="https://cssunmotor.com/wp-content/uploads/asset_6b0d31785473e4.54060928.mp4"
               type="video/mp4"
             />
           </video>

@@ -27,6 +27,7 @@ export default function PortalChatHistory() {
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('') // '' (all), 'active', 'closed'
   const [stats, setStats] = useState({
     total: 0,
@@ -42,13 +43,20 @@ export default function PortalChatHistory() {
   const [drawerMessages, setDrawerMessages] = useState([])
   const [loadingDrawer, setLoadingDrawer] = useState(false)
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
   // Fetch session list
   const fetchSessions = useCallback(async () => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
       if (statusFilter) params.append('status', statusFilter)
-      if (searchTerm.trim()) params.append('search', searchTerm.trim())
+      if (debouncedSearchTerm.trim()) params.append('search', debouncedSearchTerm.trim())
 
       const res = await fetch(`${API_BASE_URL}/ai/sessions?${params.toString()}`)
       const json = await res.json()
@@ -84,7 +92,7 @@ export default function PortalChatHistory() {
     } finally {
       setLoading(false)
     }
-  }, [statusFilter, searchTerm])
+  }, [statusFilter, debouncedSearchTerm])
 
   useEffect(() => {
     fetchSessions()

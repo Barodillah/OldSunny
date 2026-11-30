@@ -925,6 +925,21 @@ Route::match(['put', 'post'], '/portal/whatsapp/action', [BookingServiceControll
 Route::post('/portal/whatsapp/upload-bpkb', [BookingServiceController::class, 'uploadBpkbReady']);
 Route::post('/portal/whatsapp/guess-gender', [BookingServiceController::class, 'guessGenderApi']);
 
+/*
+|--------------------------------------------------------------------------
+| Portal NPS & SSI Routes
+|--------------------------------------------------------------------------
+*/
+use App\Http\Controllers\NpsSsiController;
+
+Route::get('/portal/nps/summary', [NpsSsiController::class, 'npsSummary']);
+Route::get('/portal/nps/list', [NpsSsiController::class, 'npsList']);
+Route::post('/portal/nps/upload', [NpsSsiController::class, 'npsUpload']);
+
+Route::get('/portal/ssi/summary', [NpsSsiController::class, 'ssiSummary']);
+Route::get('/portal/ssi/list', [NpsSsiController::class, 'ssiList']);
+Route::post('/portal/ssi/upload', [NpsSsiController::class, 'ssiUpload']);
+
 
 
 

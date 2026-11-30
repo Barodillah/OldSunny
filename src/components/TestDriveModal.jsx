@@ -267,7 +267,7 @@ export default function TestDriveModal({
   if (!isOpen || !vehicle) return null
 
   const vehicleName = vehicle.name || 'Mitsubishi Vehicle'
-  const vehicleImage = vehicle.imageUrl || vehicle.image || 'https://csdwindo.com/media/mmksi/destinator.png'
+  const vehicleImage = vehicle.imageUrl || vehicle.image || 'https://cssunmotor.com/wp-content/uploads/asset_6b0d3178559f58.92034821.webp'
   const vehiclePrice = vehicle.priceFormatted || (vehicle.minPrice ? formatIDR(vehicle.minPrice) : 'Harga Menyesuaikan Tipe')
 
   const handleFormSubmit = async (e) => {

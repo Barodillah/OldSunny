@@ -96,7 +96,8 @@ if (empty($articles)) {
             $pdo = new PDO($dsn, $dbUser, $dbPass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 2
+                PDO::ATTR_TIMEOUT => 2,
+                PDO::ATTR_PERSISTENT => true
             ]);
 
             $stmt = $pdo->query("SELECT id, slug, status, updated_at, created_at FROM articles WHERE status = 'published' OR status IS NULL ORDER BY id DESC");

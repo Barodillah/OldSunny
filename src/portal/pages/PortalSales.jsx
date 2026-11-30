@@ -23,6 +23,7 @@ export default function PortalSales() {
   const [supervisors, setSupervisors] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [selectedSpvFilter, setSelectedSpvFilter] = useState('all')
   const [feedback, setFeedback] = useState(null)
 
@@ -44,6 +45,13 @@ export default function PortalSales() {
   const [formJoinedYear, setFormJoinedYear] = useState('')
   const [formNotes, setFormNotes] = useState('')
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
   // Fetch sales from API
   const fetchSales = useCallback(async () => {
     setLoading(true)
@@ -51,7 +59,7 @@ export default function PortalSales() {
       const params = new URLSearchParams()
       params.append('status', 'active')
       if (selectedSpvFilter !== 'all') params.append('supervisor_id', selectedSpvFilter)
-      if (searchTerm.trim()) params.append('search', searchTerm.trim())
+      if (debouncedSearchTerm.trim()) params.append('search', debouncedSearchTerm.trim())
 
       const res = await fetch(`${API_BASE_URL}/sales?${params.toString()}`)
       const json = await res.json()
@@ -65,7 +73,7 @@ export default function PortalSales() {
     } finally {
       setLoading(false)
     }
-  }, [selectedSpvFilter, searchTerm])
+  }, [selectedSpvFilter, debouncedSearchTerm])
 
   useEffect(() => {
     fetchSales()

@@ -1286,6 +1286,7 @@ export default function PortalWarrantyActivation() {
 
   const [typeFilter, setTypeFilter] = useState('Passenger Car')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -1303,13 +1304,20 @@ export default function PortalWarrantyActivation() {
     }, 3500)
   }, [])
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
   const fetchVehicleSales = useCallback(async () => {
     setIsLoading(true)
     try {
       const params = new URLSearchParams()
       params.append('mode', 'warranty')
       if (typeFilter !== 'all') params.append('type', typeFilter)
-      if (searchQuery.trim()) params.append('search', searchQuery.trim())
+      if (debouncedSearchQuery.trim()) params.append('search', debouncedSearchQuery.trim())
 
       const res = await fetch(`${API_BASE_URL}/vehicle-sales?${params.toString()}`)
       const json = await res.json()
@@ -1326,7 +1334,7 @@ export default function PortalWarrantyActivation() {
     } finally {
       setIsLoading(false)
     }
-  }, [typeFilter, searchQuery, showToast])
+  }, [typeFilter, debouncedSearchQuery, showToast])
 
   useEffect(() => {
     fetchVehicleSales()

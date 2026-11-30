@@ -83,7 +83,9 @@ export default function SunnyCustomerChatHistoryModal() {
     }
 
     const handleUpdate = () => {
-      loadSessions()
+      if (isOpen) {
+        loadSessions()
+      }
     }
 
     window.addEventListener('open_sunny_chat_history', handleOpen)
@@ -93,7 +95,7 @@ export default function SunnyCustomerChatHistoryModal() {
       window.removeEventListener('open_sunny_chat_history', handleOpen)
       window.removeEventListener('sunny_session_updated', handleUpdate)
     }
-  }, [])
+  }, [isOpen])
 
   // Close on ESC
   useEffect(() => {

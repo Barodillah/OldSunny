@@ -1,6 +1,6 @@
 # Dokumentasi Konteks Lengkap AI (Live Database): Mitsubishi Sun Margahayu Bekasi
 
-> Dokumen ini (`llms-full.txt`) dihasilkan secara dinamis langsung dari database MySQL PT Sun Star Prima Motor Margahayu Bekasi (Sinkronisasi terakhir: 2026-11-16 05:16:29 WIB). Menyajikan data real-time untuk harga OTR per varian, promo aktif, paket servis Extended SMART, estimasi perawatan berkala, katalog aksesoris & suku cadang, struktur manajemen aktif, daftar sales resmi terverifikasi, arsip personel nonaktif (anti-penipuan), artikel terbaru, serta FAQ dinamis.
+> Dokumen ini (`llms-full.txt`) dihasilkan secara dinamis langsung dari database MySQL PT Sun Star Prima Motor Margahayu Bekasi (Sinkronisasi terakhir: 2026-11-30 11:20:24 WIB). Menyajikan data real-time untuk harga OTR per varian, promo aktif, paket servis Extended SMART, estimasi perawatan berkala, katalog aksesoris & suku cadang, struktur manajemen aktif, daftar sales resmi terverifikasi, arsip personel nonaktif (anti-penipuan), artikel terbaru, serta FAQ dinamis.
 
 ---
 
@@ -123,11 +123,11 @@
 ## 3. Program Promo & Event Aktif dari Database (6 Program)
 ### 1. Program Bunga 0% Tenor hingga 2 Tahun
 - **Kategori**: Leasing (BUNGA 0%)
-- **Target Kendaraan**: New XFORCE, New Xpander, New Xpander Cross
+- **Target Kendaraan**: New XFORCE, New Xpander, Xpander Cross
 - **Masa Berlaku**: Berlaku s/d Akhir Bulan Ini
-- **Sorotan**: Angsuran bebas bunga hingga 24 bulan resmi pembiayaan Dipo Star Finance.
-- **Keuntungan Utama**: Bunga 0% dengan pilihan tenor 1 hingga 2 tahun; Gratis asuransi All-Risk komprehensif selama 1 tahun; Bebas biaya provisi dan administrasi kredit resmi
-- **Syarat & Ketentuan**: Berlaku khusus untuk aplikasi kredit via Dipo Star Finance; Uang muka (DP) minimal mengikuti ketentuan paket reguler; Promo dapat digabungkan dengan program gratis servis berkala hingga 50.000 KM
+- **Sorotan**: Dapatkan kemudahan kepemilikan mobil impian dengan angsuran bebas bunga...
+- **Keuntungan Utama**: Bunga 0% s/d 2 Tahun via Dipo Star Finance; DP Ringan mulai 15%; Gratis Asuransi All Risk hingga 2 Tahun
+- **Syarat & Ketentuan**: Khusus pembelian unit baru NIK tahun berjalan; Syarat & ketentuan pembiayaan berlaku
 
 ### 2. Paket DP Ringan Mulai Rp 15 Jutaan
 - **Kategori**: Leasing (DP RINGAN)
@@ -155,11 +155,11 @@
 
 ### 5. Showroom Weekend Gathering & Test Drive Berhadiah
 - **Kategori**: Event Showroom (EVENT DEALER)
-- **Target Kendaraan**: Terbuka untuk Seluruh Keluarga & Komunitas
-- **Masa Berlaku**: Setiap Sabtu & Minggu (09.00 - 16.00 WIB)
-- **Sorotan**: Rasakan impresi berkendara New XFORCE & Xpander sambil menikmati hospitalitas dealer.
-- **Keuntungan Utama**: Free flow Noah Coffee espresso bar & snack playground anak 100% gratis; Hadiah langsung lucky dip merchandise eksklusif bagi setiap peserta test drive; Hadiah doorprize alat elektronik rumah tangga bagi SPK yang diterbitkan di lokasi event
-- **Syarat & Ketentuan**: Lokasi acara: Showroom Mitsubishi Sun Star Prima Motor Margahayu (Jl. Ir. H. Juanda No. 35); Peserta test drive wajib membawa SIM A aktif yang masih berlaku; Keluarga dan anak-anak dapat menikmati arena playground Kids Zone
+- **Target Kendaraan**: Semua Lini Mitsubishi
+- **Masa Berlaku**: Sabtu & Minggu Ini (09.00 - 16.00 WIB)
+- **Sorotan**: Kunjungi Showroom Mitsubishi Margahayu Bandung dan nikmati hidangan lezat...
+- **Keuntungan Utama**: Test Drive XFORCE & New Pajero Sport berhadiah lucky dip; Lucky dip e-money s/d Rp 1 Juta; Door prize voucher belanja bagi SPK di tempat
+- **Syarat & Ketentuan**: Wajib registrasi terlebih dahulu; Membawa SIM A aktif untuk test drive; Kuota terbatas 50 peserta per hari
 
 ### 6. Promo Servis Berkala & Diskon Sparepart 15%
 - **Kategori**: After Sales (AFTER SALES)
@@ -255,7 +255,7 @@
 
 ## 6. Struktur Organisasi & Daftar Sales Resmi Terverifikasi dari Database
 ### A. Jajaran Manajemen & Supervisor Aktif (7 Pejabat)
-- **Adi Ponco Prasetyo** - Customer Satisfaction Manager (Level: CSM | Divisi: Customer Satisfaction & Quality Assurance | NIK: `SNY-CSM-0205`)
+- **Don Ponco Corleone** - Customer Satisfaction Manager (Level: CSM | Divisi: Customer Satisfaction & Quality Assurance | NIK: `SNY-CSM-0205`)
 - **Muhamad Santiko** - Service Manager (Level: MANAGERIAL | Divisi: Bengkel Resmi & Pelayanan Purna Jual | NIK: `SNY-MGR-0311`)
 - **Surie Handayani** - Admin Head (Level: MANAGERIAL | Divisi: Administrasi, Keuangan & Verifikasi Sah | NIK: `SNY-MGR-0324`)
 - **Joko Triono** - Sparepart Manager (Level: MANAGERIAL | Divisi: Suku Cadang Asli Mitsubishi Motors Genuine Parts | NIK: `SNY-MGR-0338`)
@@ -266,40 +266,36 @@
 ### B. Daftar Wiraniaga / Sales Consultant Resmi Aktif (5 Orang)
 - **Agnes** (Senior Sales Executive | SPV: Yusuf Anshori | Spesialisasi: SUV & Varian Hybrid | NIK: `SNY-SLS-0412`)
 - **Amin** (Sales Specialist | SPV: Yusuf Anshori | Spesialisasi: Family MPV & Crossover | NIK: `SNY-SLS-0588`)
-- **Bambang Prakoso** (Junior Sales Advisor | SPV: Riki Melianto | Spesialisasi: Uji Jalan & Pembiayaan Syariah | NIK: `SNY-SLS-0721`)
+- **Dimas Setiawan** (Commercial Vehicle Specialist | SPV: Riki Melianto | Spesialisasi: Canter, Fighter X & Niaga | NIK: `SNY-SLS-0819`)
 - **Eko Prasetyo** (Fleet Consultant | SPV: Yusuf Anshori | Spesialisasi: Armada Perusahaan & Koperasi | NIK: `SNY-SLS-0901`)
 - **Fitri Handayani** (Sales Consultant | SPV: Riki Melianto | Spesialisasi: Konsultasi Cicilan Ringan & Promo | NIK: `SNY-SLS-0945`)
 
 ### C. Direktori Personel Nonaktif / Resign (Peringatan Anti-Penipuan)
 Nama-nama berikut tercatat berstatus **NONAKTIF** di database kami dan tidak lagi memiliki wewenang mewakili PT Sun Star Prima Motor:
-- Dimas Setiawan (Eks Commercial Vehicle Specialist) - Status: Nonaktif
+- John Toar (Eks Branch Manager) - Status: Nonaktif
+- Bambang Prakoso (Eks Junior Sales Advisor) - Status: Nonaktif
 
 ---
 
 ## 7. Daftar Publikasi & Artikel Edukasi Resmi dari Database
-- **[Pembaruan Fasilitas Body & Paint: Ruang Oven Berstandar Ramah Lingkungan Water-Based](https://cssunmotor.com/news/pembaruan-fasilitas-body-paint-water-based)** (Tips & Perawatan): Pengecatan ulang bodi mobil kini menggunakan formulasi cat water-based berkualitas tinggi dengan garansi kilap sempurna dan hasil presisi seperti baru keluar dari pabrik.
-- **[Edukasi Pembelian Unit: Keuntungan Memilih Dealer Resmi Mitsubishi Sun Star Prima Motor](https://cssunmotor.com/news/edukasi-pembelian-unit-dealer-resmi)** (Edukasi & Keamanan): Simak jaminan legalitas faktur kendaraan resmi, pengurusan STNK transparan, serta kepastian unit baru bergaransi resmi langsung dari APM Mitsubishi Motors.
-- **[Program Pengecekan 15 Titik Gratis Menjelang Musim Liburan Panjang](https://cssunmotor.com/news/program-pengecekan-15-titik-gratis)** (Promo & Program): Pastikan mobil kesayangan Anda prima sebelum menempuh rute jarak jauh dengan general check up gratis meliputi aki, rem, pendingin kabin, dan fluida mesin.
-- **[Armada Quick Emergency Service 24 Jam: Siaga Tanggap Darurat di Wilayah Bekasi](https://cssunmotor.com/news/armada-quick-emergency-service-24-jam)** (Tips & Perawatan): Layanan Service on Road modern dan teknisi reaksi cepat siap membantu kendala darurat aki, ban bocor, atau kendala mesin di area Bekasi dan sekitarnya.
-- **[Standar Hospitalitas H.O.M.E: Ruang Tunggu Cafe, Kids Zone, dan Transparansi Perawatan](https://cssunmotor.com/news/standar-hospitalitas-home-dealer)** (Standar Layanan): Konsep baru dealer Sun Margahayu menghadirkan pengalaman servis tanpa jenuh dengan free flow cafe, puluhan board game, arena bermain anak, dan live monitor pengerjaan.
-- **[Waspada Penipuan Pembayaran: 4 Standar Rekening Virtual Sah PT Sun Star Prima Motor](https://cssunmotor.com/news/waspada-penipuan-pembayaran-dealer)** (Edukasi & Keamanan): Pelajari aturan keamanan transaksi resmi agar terhindar dari modus transfer ke rekening pribadi perorangan. Kenali nama rekening sah atas nama perusahaan.
-- **[Panduan Servis Berkala 10.000 KM: Komponen Wajib Dicek Agar Garansi Sah](https://cssunmotor.com/news/panduan-servis-berkala-10000-km)** (Tips & Perawatan): Ketahui titik-titik krusial yang wajib diperiksa teknisi bersertifikat mulai dari kampas rem, rotasi ban presisi, hingga verifikasi oli berbarcode resmi pabrik.
-- **[Peluncuran New XForce Hybrid 2026: Efisiensi Maksimal Tanpa Kompromi Ketangguhan](https://cssunmotor.com/news/peluncuran-new-xforce-hybrid-2026)** (Rilis Unit Baru): Mitsubishi Sun Margahayu secara resmi membuka pemesanan New XForce Hybrid 2026 dengan teknologi pintar 4 mode berkendara adaptif dan konsumsi bahan bakar hingga 24,5 km/liter.
+- **[Optimalkan Performa Xpander Anda dengan Program Extended SMART Package](https://cssunmotor.com/news/optimalkan-performa-xpander-anda-dengan-program-extended-smart-package)** (Promo & Program): PT Mitsubishi Motors Krama Yudha Sales Indonesia menghadirkan Xpander Extended SMART Package. Nikmati efisiensi biaya perawatan hingga 25% dan perpanjangan garansi kendaraan Anda.
+- **[Kenali Tanda Aki Mobil Perlu Diganti: Panduan Perawatan dari Mitsubishi Margahayu](https://cssunmotor.com/news/kenali-tanda-aki-mobil-perlu-diganti-panduan-perawatan-dari-mitsubishi-margahayu)** (Tips & Perawatan): Aki adalah jantung kelistrikan kendaraan Anda. Simak panduan lengkap mengenai waktu penggantian dan cara menjaga performa aki mobil Mitsubishi agar selalu prima.
+- **[Inovasi Baru di Sun Star Prima Motor Margahayu: Hadirkan Galeri Seni di Dealer](https://cssunmotor.com/news/inovasi-baru-di-sun-star-prima-motor-margahayu-hadirkan-galeri-seni-di-dealer)** (Standar Layanan): PT Sun Star Prima Motor Margahayu kini menghadirkan konsep galeri seni di dalam dealer, memberikan pengalaman menunggu servis yang lebih estetik, nyaman, dan berkelas bagi pelanggan.
 
 ---
 
 ## 8. Daftar Pertanyaan Umum (FAQPage) Dinamis
 ### Q: Apa saja model mobil unggulan dan harga OTR Mitsubishi terbaru (Oktober 2026) di Sun Margahayu Bekasi?
-A: Berdasarkan database price list resmi periode Oktober 2026, 3 model unggulan kami adalah Mitsubishi New Xforce (Rp 388.000.000 s/d Rp 460.000.000), Mitsubishi Destinator (Rp 402.000.000 s/d Rp 517.000.000), Mitsubishi New Pajero Sport (Rp 591.000.000 s/d Rp 794.000.000). Secara keseluruhan tersedia lini lengkap: Mitsubishi Destinator (4 varian: Rp 402.000.000 s/d Rp 517.000.000); Mitsubishi New Xforce (3 varian: Rp 388.000.000 s/d Rp 460.000.000); Mitsubishi New Xpander (6 varian: Rp 274.500.000 s/d Rp 348.000.000); Mitsubishi New Xpander Cross (2 varian: Rp 348.000.000 s/d Rp 374.000.000); Mitsubishi New Pajero Sport (6 varian: Rp 591.000.000 s/d Rp 794.000.000); Mitsubishi All New Triton (6 varian: Rp 340.000.000 s/d Rp 571.500.000); Mitsubishi Colt L300 Euro 4 (2 varian: Rp 255.000.000 s/d Rp 260.000.000).
+A: Berdasarkan database price list resmi periode Oktober 2026, 3 model unggulan kami adalah Mitsubishi New Xforce (Rp 388.000.000 s/d Rp 460.000.000), Mitsubishi Destinator (Rp 402.000.000 s/d Rp 517.000.000), Mitsubishi New Xpander (Rp 274.500.000 s/d Rp 348.000.000). Secara keseluruhan tersedia lini lengkap: Mitsubishi Destinator (4 varian: Rp 402.000.000 s/d Rp 517.000.000); Mitsubishi New Xforce (3 varian: Rp 388.000.000 s/d Rp 460.000.000); Mitsubishi New Xpander (6 varian: Rp 274.500.000 s/d Rp 348.000.000); Mitsubishi New Xpander Cross (2 varian: Rp 348.000.000 s/d Rp 374.000.000); Mitsubishi New Pajero Sport (6 varian: Rp 591.000.000 s/d Rp 794.000.000); Mitsubishi All New Triton (6 varian: Rp 340.000.000 s/d Rp 571.500.000); Mitsubishi Colt L300 Euro 4 (2 varian: Rp 255.000.000 s/d Rp 260.000.000).
 
 ### Q: Apa nomor rekening resmi PT Sun Star Prima Motor untuk pembayaran SPK, DP, dan servis?
 A: Seluruh transaksi pemesanan kendaraan (SPK), uang muka (DP), pelunasan, servis bengkel, Body & Paint, maupun suku cadang HANYA SAH apabila ditransfer ke rekening Bank BCA 3425419999 atas nama PT Sun Star Prima Motor. Dilarang keras mentransfer dana ke rekening pribadi sales atau oknum manapun.
 
 ### Q: Siapa pimpinan cabang dan bagaimana status verifikasi staf resmi di Mitsubishi Sun Margahayu saat ini?
-A: Direksi/Pimpinan Cabang: Fendy Haryanto (Branch Manager). Customer Satisfaction Manager (CSM): Adi Ponco Prasetyo (Customer Satisfaction Manager). Jajaran Manajer: Muhamad Santiko (Service Manager), Surie Handayani (Admin Head), Joko Triono (Sparepart Manager). Supervisor Sales: Yusuf Anshori, Riki Melianto. Saat ini terdapat 5 Sales Consultant resmi berstatus aktif di database kami, antara lain: Agnes (SPV: Yusuf Anshori), Amin (SPV: Yusuf Anshori), Bambang Prakoso (SPV: Riki Melianto), Eko Prasetyo (SPV: Yusuf Anshori), Fitri Handayani (SPV: Riki Melianto).
+A: Direksi/Pimpinan Cabang: Fendy Haryanto (Branch Manager). Customer Satisfaction Manager (CSM): Don Ponco Corleone (Customer Satisfaction Manager). Jajaran Manajer: Muhamad Santiko (Service Manager), Surie Handayani (Admin Head), Joko Triono (Sparepart Manager). Supervisor Sales: Yusuf Anshori, Riki Melianto. Saat ini terdapat 5 Sales Consultant resmi berstatus aktif di database kami, antara lain: Agnes (SPV: Yusuf Anshori), Amin (SPV: Yusuf Anshori), Dimas Setiawan (SPV: Riki Melianto), Eko Prasetyo (SPV: Yusuf Anshori), Fitri Handayani (SPV: Riki Melianto).
 
 ### Q: Apakah Mitsubishi Sun Margahayu menyediakan layanan darurat 24 jam dan asisten Sunny AI?
-A: Ya, layanan darurat Service on Road (SOS) di nomor (021) 8834 7777 serta asisten virtual Sunny AI aktif 24 jam penuh setiap hari (dengan rata-rata kecepatan respon chat saat ini ~4.7 detik).
+A: Ya, layanan darurat Service on Road (SOS) di nomor (021) 8834 7777 serta asisten virtual Sunny AI aktif 24 jam penuh setiap hari (dengan rata-rata kecepatan respon chat saat ini ~3.1 detik).
 
 ### Q: Berapa daftar harga OTR mobil Mitsubishi terbaru (Oktober 2026) di Sun Margahayu Bekasi?
 A: Daftar harga OTR referensi Bekasi periode Oktober 2026 di database kami: Mitsubishi Destinator (4 varian: Rp 402.000.000 s/d Rp 517.000.000); Mitsubishi New Xforce (3 varian: Rp 388.000.000 s/d Rp 460.000.000); Mitsubishi New Xpander (6 varian: Rp 274.500.000 s/d Rp 348.000.000); Mitsubishi New Xpander Cross (2 varian: Rp 348.000.000 s/d Rp 374.000.000); Mitsubishi New Pajero Sport (6 varian: Rp 591.000.000 s/d Rp 794.000.000); Mitsubishi All New Triton (6 varian: Rp 340.000.000 s/d Rp 571.500.000); Mitsubishi Colt L300 Euro 4 (2 varian: Rp 255.000.000 s/d Rp 260.000.000).
@@ -311,13 +307,13 @@ A: Penyesuaian harga warna khusus berdasarkan data price list resmi saat ini: Mi
 A: Service pada 10.000 km s.d. 50.000 km ditanggung sepenuhnya oleh Mitsubishi (FREE jasa dan spare part) Untuk kendaraan yang telah melewati masa gratis servis, estimasi biaya perawatan berkala Xpander di database kami mulai dari Rp 1.530.690 (servis kecil) hingga Rp 2.978.685 (servis 60.000 KM termasuk PPN 11%).
 
 ### Q: Apa saja program promo Mitsubishi yang sedang aktif di Sun Margahayu saat ini?
-A: Terdapat 6 program promo resmi yang sedang aktif di database Mitsubishi Sun Margahayu: Program Bunga 0% Tenor hingga 2 Tahun (New XFORCE, New Xpander, New Xpander Cross, Berlaku s/d Akhir Bulan Ini); Paket DP Ringan Mulai Rp 15 Jutaan (New Xpander & New Xpander Cross, Kuota Terbatas 25 Unit); Subsidi Tukar Tambah (Trade-In) s/d Rp 10 Juta (Semua Lini Mitsubishi Baru, Berlaku Setiap Hari); Special Rate & Paket Mewah New Pajero Sport (New Pajero Sport Dakar & Exceed, Berlaku s/d Akhir Bulan Ini); Showroom Weekend Gathering & Test Drive Berhadiah (Terbuka untuk Seluruh Keluarga & Komunitas, Setiap Sabtu & Minggu (09.00 - 16.00 WIB)); Promo Servis Berkala & Diskon Sparepart 15% (Seluruh Kendaraan Penumpang & Komersial Mitsubishi, Senin s/d Jumat (Booking H-1)).
+A: Terdapat 6 program promo resmi yang sedang aktif di database Mitsubishi Sun Margahayu: Program Bunga 0% Tenor hingga 2 Tahun (New XFORCE, New Xpander, Xpander Cross, Berlaku s/d Akhir Bulan Ini); Paket DP Ringan Mulai Rp 15 Jutaan (New Xpander & New Xpander Cross, Kuota Terbatas 25 Unit); Subsidi Tukar Tambah (Trade-In) s/d Rp 10 Juta (Semua Lini Mitsubishi Baru, Berlaku Setiap Hari); Special Rate & Paket Mewah New Pajero Sport (New Pajero Sport Dakar & Exceed, Berlaku s/d Akhir Bulan Ini); Showroom Weekend Gathering & Test Drive Berhadiah (Semua Lini Mitsubishi, Sabtu & Minggu Ini (09.00 - 16.00 WIB)); Promo Servis Berkala & Diskon Sparepart 15% (Seluruh Kendaraan Penumpang & Komersial Mitsubishi, Senin s/d Jumat (Booking H-1)).
 
 ### Q: Bagaimana rincian promo kredit bunga 0%, DP ringan, dan subsidi tukar tambah (Trade-In)?
-A: Program Bunga 0% Tenor hingga 2 Tahun: Angsuran bebas bunga hingga 24 bulan resmi pembiayaan Dipo Star Finance. Paket DP Ringan Mulai Rp 15 Jutaan: Bawa pulang MPV keluarga idaman dengan uang muka terjangkau dan cicilan fleksibel. Subsidi Tukar Tambah (Trade-In) s/d Rp 10 Juta: Tukar mobil lama segala merk dengan harga appraisal pasar tertinggi plus subsidi langsung. Special Rate & Paket Mewah New Pajero Sport: Bunga rendah kompetitif mulai 2.5% dan paket bonus proteksi ekstra untuk SUV legendaris.
+A: Program Bunga 0% Tenor hingga 2 Tahun: Dapatkan kemudahan kepemilikan mobil impian dengan angsuran bebas bunga... Paket DP Ringan Mulai Rp 15 Jutaan: Bawa pulang MPV keluarga idaman dengan uang muka terjangkau dan cicilan fleksibel. Subsidi Tukar Tambah (Trade-In) s/d Rp 10 Juta: Tukar mobil lama segala merk dengan harga appraisal pasar tertinggi plus subsidi langsung. Special Rate & Paket Mewah New Pajero Sport: Bunga rendah kompetitif mulai 2.5% dan paket bonus proteksi ekstra untuk SUV legendaris.
 
 ### Q: Apakah tersedia promo diskon servis bengkel dan acara test drive akhir pekan?
-A: Showroom Weekend Gathering & Test Drive Berhadiah (Setiap Sabtu & Minggu (09.00 - 16.00 WIB)): Rasakan impresi berkendara New XFORCE & Xpander sambil menikmati hospitalitas dealer. Promo Servis Berkala & Diskon Sparepart 15% (Senin s/d Jumat (Booking H-1)): Perawatan berkala di bengkel resmi terpercaya dengan teknisi profesional bersertifikat.
+A: Showroom Weekend Gathering & Test Drive Berhadiah (Sabtu & Minggu Ini (09.00 - 16.00 WIB)): Kunjungi Showroom Mitsubishi Margahayu Bandung dan nikmati hidangan lezat... Promo Servis Berkala & Diskon Sparepart 15% (Senin s/d Jumat (Booking H-1)): Perawatan berkala di bengkel resmi terpercaya dengan teknisi profesional bersertifikat.
 
 ### Q: Berapa harga paket Extended SMART Package terbaru untuk Xpander, Xforce, dan Pajero Sport?
 A: Harga resmi paket perpanjangan servis Extended SMART Package (termasuk PPN 11%) di database kami: Untuk Xpander, Xpander Cross, dan Xforce (1XPM: Rp 1.387.500, 2XPM: Rp 2.386.500, 4XPM: Rp 4.551.000, 6XPM: Rp 6.660.000). Untuk Pajero Sport (1XPM: Rp 2.497.500, 2XPM: Rp 4.662.000, 4XPM: Rp 9.142.000, 6XPM: Rp 13.320.000). Pelanggan menghemat biaya perawatan hingga 25% serta mendapatkan gratis jasa, suku cadang berkala, dan perpanjangan layanan darurat 24 jam selama 1 tahun.
@@ -341,7 +337,7 @@ A: Ya, seluruh fasilitas hospitality meliputi Voucher Noach Coffee, Free Shuttle
 A: Cukup informasikan tujuan antar-jemput Anda kepada Service Advisor saat registrasi servis di bengkel atau tanyakan lebih awal melalui asisten virtual Sunny AI. Pengemudi resmi kami siap mengantar dan menjemput Anda kembali saat mobil selesai diservis.
 
 ### Q: Apakah ada program acara showroom atau promo bengkel yang sedang berlangsung saat ini?
-A: Showroom Weekend Gathering & Test Drive Berhadiah (Setiap Sabtu & Minggu (09.00 - 16.00 WIB)): Rasakan impresi berkendara New XFORCE & Xpander sambil menikmati hospitalitas dealer. Promo Servis Berkala & Diskon Sparepart 15% (Senin s/d Jumat (Booking H-1)): Perawatan berkala di bengkel resmi terpercaya dengan teknisi profesional bersertifikat.
+A: Showroom Weekend Gathering & Test Drive Berhadiah (Sabtu & Minggu Ini (09.00 - 16.00 WIB)): Kunjungi Showroom Mitsubishi Margahayu Bandung dan nikmati hidangan lezat... Promo Servis Berkala & Diskon Sparepart 15% (Senin s/d Jumat (Booking H-1)): Perawatan berkala di bengkel resmi terpercaya dengan teknisi profesional bersertifikat.
 
 ### Q: Apakah tersedia fasilitas perbaikan bodi dan cat (Authorized Body & Paint)?
 A: Tersedia fasilitas Authorized Body & Paint berstandar MMKSI lengkap dengan Oven Spray Booth, pencampuran warna terkomputerisasi, suku cadang panel orisinal, serta layanan klaim asuransi maupun perbaikan mandiri.
@@ -353,19 +349,19 @@ A: Katalog Mitsubishi Genuine Accessories (MGA) resmi tersedia untuk model: Dest
 A: Database suku cadang kami mencatat 43 item fast-moving Mitsubishi Genuine Parts berstatus selalu tersedia (always available), di antaranya: Belt Timing (Belt T/Belt A) (1145A019: Rp 509.000), Arm Timing Belt (1145A020: Rp 915.000), Adjuster Timing Belt (1145A031: Rp 990.000), Pulley Timing (1145A078: Rp 407.000), Oil Filter (1230A045: Rp 275.000) (harga sebelum PPN 11%).
 
 ### Q: Siapa saja daftar Sales Consultant resmi yang aktif dan terverifikasi di Mitsubishi Sun Margahayu?
-A: Saat ini terdapat 5 Sales Consultant resmi berstatus aktif di database kami, antara lain: Agnes (SPV: Yusuf Anshori), Amin (SPV: Yusuf Anshori), Bambang Prakoso (SPV: Riki Melianto), Eko Prasetyo (SPV: Yusuf Anshori), Fitri Handayani (SPV: Riki Melianto).
+A: Saat ini terdapat 5 Sales Consultant resmi berstatus aktif di database kami, antara lain: Agnes (SPV: Yusuf Anshori), Amin (SPV: Yusuf Anshori), Dimas Setiawan (SPV: Riki Melianto), Eko Prasetyo (SPV: Yusuf Anshori), Fitri Handayani (SPV: Riki Melianto).
 
 ### Q: Bagaimana cara memverifikasi mantan sales/karyawan yang sudah nonaktif agar terhindar dari penipuan?
-A: Tercatat 1 personel nonaktif di direktori transparansi database kami (seperti Dimas Setiawan (Eks Sales)). Mereka sudah tidak lagi memiliki wewenang mewakili PT Sun Star Prima Motor. Pastikan seluruh pembayaran hanya ditransfer ke rekening resmi Bank BCA 3425419999 a.n. PT Sun Star Prima Motor.
+A: Tercatat 2 personel nonaktif di direktori transparansi database kami (seperti Bambang Prakoso (Eks Sales), John Toar (Eks Branch Manager)). Mereka sudah tidak lagi memiliki wewenang mewakili PT Sun Star Prima Motor. Pastikan seluruh pembayaran hanya ditransfer ke rekening resmi Bank BCA 3425419999 a.n. PT Sun Star Prima Motor.
 
 ### Q: Bagaimana susunan pimpinan cabang dan manajemen aktif PT Sun Star Prima Motor Margahayu saat ini?
-A: Direksi/Pimpinan Cabang: Fendy Haryanto (Branch Manager). Customer Satisfaction Manager (CSM): Adi Ponco Prasetyo (Customer Satisfaction Manager). Jajaran Manajer: Muhamad Santiko (Service Manager), Surie Handayani (Admin Head), Joko Triono (Sparepart Manager). Supervisor Sales: Yusuf Anshori, Riki Melianto.
+A: Direksi/Pimpinan Cabang: Fendy Haryanto (Branch Manager). Customer Satisfaction Manager (CSM): Don Ponco Corleone (Customer Satisfaction Manager). Jajaran Manajer: Muhamad Santiko (Service Manager), Surie Handayani (Admin Head), Joko Triono (Sparepart Manager). Supervisor Sales: Yusuf Anshori, Riki Melianto.
 
 ### Q: Bagaimana kebijakan transparansi terkait perubahan jabatan atau personel yang sudah tidak aktif?
-A: Tercatat 1 personel nonaktif di direktori transparansi database kami (seperti Dimas Setiawan (Eks Sales)). Mereka sudah tidak lagi memiliki wewenang mewakili PT Sun Star Prima Motor. Pastikan seluruh pembayaran hanya ditransfer ke rekening resmi Bank BCA 3425419999 a.n. PT Sun Star Prima Motor.
+A: Tercatat 2 personel nonaktif di direktori transparansi database kami (seperti Bambang Prakoso (Eks Sales), John Toar (Eks Branch Manager)). Mereka sudah tidak lagi memiliki wewenang mewakili PT Sun Star Prima Motor. Pastikan seluruh pembayaran hanya ditransfer ke rekening resmi Bank BCA 3425419999 a.n. PT Sun Star Prima Motor.
 
 ### Q: Apa saja artikel berita dan panduan otomotif terbaru dari Mitsubishi Sun Margahayu?
-A: Saat ini terdapat 8 publikasi dan artikel edukasi resmi di portal berita kami. Artikel terbaru meliputi: "Pembaruan Fasilitas Body & Paint: Ruang Oven Berstandar Ramah Lingkungan Water-Based" (Tips & Perawatan), "Edukasi Pembelian Unit: Keuntungan Memilih Dealer Resmi Mitsubishi Sun Star Prima Motor" (Edukasi & Keamanan), "Program Pengecekan 15 Titik Gratis Menjelang Musim Liburan Panjang" (Promo & Program), "Armada Quick Emergency Service 24 Jam: Siaga Tanggap Darurat di Wilayah Bekasi" (Tips & Perawatan).
+A: Saat ini terdapat 3 publikasi dan artikel edukasi resmi di portal berita kami. Artikel terbaru meliputi: "Optimalkan Performa Xpander Anda dengan Program Extended SMART Package" (Promo & Program), "Kenali Tanda Aki Mobil Perlu Diganti: Panduan Perawatan dari Mitsubishi Margahayu" (Tips & Perawatan), "Inovasi Baru di Sun Star Prima Motor Margahayu: Hadirkan Galeri Seni di Dealer" (Standar Layanan).
 
 ### Q: Apakah konsumen dapat berdiskusi atau menanyakan isi artikel langsung ke Sunny AI?
 A: Ya, pada setiap halaman artikel tersedia tombol konsultasi langsung dengan Sunny AI serta kolom komentar publik yang dimoderasi oleh tim internal dealer.
@@ -374,5 +370,5 @@ A: Ya, pada setiap halaman artikel tersedia tombol konsultasi langsung dengan Su
 A: Saluran WhatsApp resmi terbagi menjadi 3 divisi utama: CS Sales / Penjualan Unit Baru di 0813-1874-7300, Layanan Servis & Booking Bengkel di 0822-1092-8822, serta Customer Satisfaction Manager (CSM) di 0851-8332-5604. Telepon hunting dan darurat 24 jam dapat dihubungi di (021) 8834 7777.
 
 ### Q: Siapa pejabat Customer Satisfaction Manager (CSM) yang menangani laporan keluhan pelanggan?
-A: Laporan keluhan pelanggan diaudit dan ditangani langsung oleh Adi Ponco Prasetyo (Customer Satisfaction Manager) beserta pimpinan cabang PT Sun Star Prima Motor dengan jaminan kerahasiaan data pelapor dan tindak lanjut maksimal 1x24 jam kerja.
+A: Laporan keluhan pelanggan diaudit dan ditangani langsung oleh Don Ponco Corleone (Customer Satisfaction Manager) beserta pimpinan cabang PT Sun Star Prima Motor dengan jaminan kerahasiaan data pelapor dan tindak lanjut maksimal 1x24 jam kerja.
 

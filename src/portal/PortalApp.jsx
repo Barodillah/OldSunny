@@ -21,7 +21,7 @@ import PortalArticleEditor from './pages/PortalArticleEditor.jsx'
 import PortalProfile from './pages/PortalProfile.jsx'
 import PortalWarrantyActivation from './pages/PortalWarrantyActivation.jsx'
 import PortalSalesSurvey from './pages/PortalSalesSurvey.jsx'
-import PortalSalesPlaceholder from './pages/PortalSalesPlaceholder.jsx'
+import PortalNpsSsi from './pages/PortalNpsSsi.jsx'
 import PortalDataBooking from './pages/PortalDataBooking.jsx'
 import PortalKonsumenBooking from './pages/PortalKonsumenBooking.jsx'
 import PortalWhatsapp from './pages/PortalWhatsapp.jsx'
@@ -59,7 +59,7 @@ export default function PortalApp() {
           <Route path="sales" element={<Navigate to="/portal/sales/warranty-activation" replace />} />
           <Route path="sales/warranty-activation" element={<PortalWarrantyActivation />} />
           <Route path="sales/survey" element={<PortalSalesSurvey />} />
-          <Route path="sales/nps-ssi" element={<PortalSalesPlaceholder title="NPS & SSI" />} />
+          <Route path="sales/nps-ssi" element={<PortalNpsSsi />} />
           <Route path="sales/sales-rate" element={<PortalSalesRate />} />
           <Route path="sales-rate" element={<PortalSalesRate />} />
           <Route path="whatsapp" element={<PortalWhatsapp />} />

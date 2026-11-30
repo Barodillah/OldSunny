@@ -11,7 +11,7 @@ const TEAM_SHOWCASE = [
     title: 'Dealer Kaizen Team',
     role: 'Divisi Komersial & Teknis',
     company: 'at Mitsubishi Sun Margahayu®',
-    imageUrl: 'https://bewhy.id/wp-content/uploads/asset_6ad20f3f4c1a78.73235556.jpeg',
+    imageUrl: 'https://cssunmotor.com/wp-content/uploads/asset_6b0d2699eff306.81810493.webp',
   },
   {
     id: 'frontliner-tim',

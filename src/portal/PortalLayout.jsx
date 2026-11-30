@@ -22,6 +22,7 @@ import { RiCarLine, RiWhatsappLine } from 'react-icons/ri'
 import './PortalLayout.css'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost/OldSunny/api/public/api'
+const VISIBILITY_COOLDOWN_MS = 30000
 
 export default function PortalLayout() {
   const { isAuthenticated, user, logout } = usePortalAuth()
@@ -89,17 +90,32 @@ export default function PortalLayout() {
   }, [])
 
   useEffect(() => {
+    let lastFetchedAt = Date.now()
     fetchLeadCounts()
-    const timer = setInterval(fetchLeadCounts, 20000)
+    const timer = setInterval(() => {
+      if (!document.hidden) {
+        lastFetchedAt = Date.now()
+        fetchLeadCounts()
+      }
+    }, 120000)
 
     const handleLeadsUpdated = () => {
+      lastFetchedAt = Date.now()
       fetchLeadCounts()
     }
+    const handleVisibilityChange = () => {
+      if (!document.hidden && Date.now() - lastFetchedAt >= VISIBILITY_COOLDOWN_MS) {
+        lastFetchedAt = Date.now()
+        fetchLeadCounts()
+      }
+    }
     window.addEventListener('leads_updated', handleLeadsUpdated)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       clearInterval(timer)
       window.removeEventListener('leads_updated', handleLeadsUpdated)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [fetchLeadCounts])
 
@@ -122,17 +138,32 @@ export default function PortalLayout() {
   }, [])
 
   useEffect(() => {
+    let lastFetchedAt = Date.now()
     fetchWaCounts()
-    const timer = setInterval(fetchWaCounts, 25000)
+    const timer = setInterval(() => {
+      if (!document.hidden) {
+        lastFetchedAt = Date.now()
+        fetchWaCounts()
+      }
+    }, 120000)
 
     const handleWaUpdated = () => {
+      lastFetchedAt = Date.now()
       fetchWaCounts()
     }
+    const handleVisibilityChange = () => {
+      if (!document.hidden && Date.now() - lastFetchedAt >= VISIBILITY_COOLDOWN_MS) {
+        lastFetchedAt = Date.now()
+        fetchWaCounts()
+      }
+    }
     window.addEventListener('wa-followup-updated', handleWaUpdated)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       clearInterval(timer)
       window.removeEventListener('wa-followup-updated', handleWaUpdated)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [fetchWaCounts])
 
@@ -163,12 +194,27 @@ export default function PortalLayout() {
       }
     }
 
+    let lastCheckedAt = Date.now()
     checkHealth()
-    const interval = setInterval(checkHealth, 30000)
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        lastCheckedAt = Date.now()
+        checkHealth()
+      }
+    }, 300000)
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden && Date.now() - lastCheckedAt >= VISIBILITY_COOLDOWN_MS) {
+        lastCheckedAt = Date.now()
+        checkHealth()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       isMounted = false
       clearInterval(interval)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [])
 
