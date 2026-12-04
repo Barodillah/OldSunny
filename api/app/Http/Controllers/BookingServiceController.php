@@ -16,12 +16,21 @@ class BookingServiceController extends Controller
 {
     public const VALID_SLOTS = ['08:00', '09:00', '10:00', '11:00', '13:00'];
 
-    public static function normalizeHour(?string $jam): string
+    public static function normalizeHour($jam = null): string
     {
-        if (!$jam) {
+        if ($jam === null || trim((string) $jam) === '') {
             return '08:00';
         }
-        $clean = trim(str_replace('.', ':', $jam));
+        if (is_numeric($jam)) {
+            $num = (float) $jam;
+            if ($num >= 0 && $num < 1) {
+                $totalMinutes = (int) round($num * 24 * 60);
+                $hh = str_pad((string) (intdiv($totalMinutes, 60) % 24), 2, '0', STR_PAD_LEFT);
+                $mm = str_pad((string) ($totalMinutes % 60), 2, '0', STR_PAD_LEFT);
+                return "{$hh}:{$mm}";
+            }
+        }
+        $clean = trim(str_replace('.', ':', (string) $jam));
         if (preg_match('/^(\d{1,2}):(\d{2})/', $clean, $m)) {
             $h = str_pad($m[1], 2, '0', STR_PAD_LEFT);
             $slot = $h . ':00';
@@ -35,6 +44,39 @@ class BookingServiceController extends Controller
             return $h . ':00';
         }
         return '08:00';
+    }
+
+    private static function normalizeBookingDate($rawDate, string $fallbackDate): string
+    {
+        if ($rawDate === null) {
+            return $fallbackDate;
+        }
+
+        if (is_numeric($rawDate)) {
+            $num = (float) $rawDate;
+            if ($num > 20000 && $num < 80000) {
+                return Carbon::create(1899, 12, 30)->addDays((int) floor($num))->format('Y-m-d');
+            }
+        }
+
+        $str = trim((string) $rawDate);
+        if ($str === '') {
+            return $fallbackDate;
+        }
+
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/', $str, $m)) {
+            try {
+                return Carbon::createFromFormat('d-m-Y', "{$m[1]}-{$m[2]}-{$m[3]}")->format('Y-m-d');
+            } catch (\Throwable $e) {
+                return $fallbackDate;
+            }
+        }
+
+        try {
+            return Carbon::parse($str)->format('Y-m-d');
+        } catch (\Throwable $e) {
+            return $fallbackDate;
+        }
     }
 
     public static function getSlotQuotasForDate(string $tanggal): array
@@ -461,6 +503,20 @@ class BookingServiceController extends Controller
         }
 
         $formattedNopol = KonsumenBooking::formatNopol($rawNopol);
+        $tanggal = self::normalizeBookingDate($tanggal, Carbon::today()->format('Y-m-d'));
+
+        $duplicate = DataBooking::whereDate('tanggal_booking', $tanggal)
+            ->whereRaw("REPLACE(UPPER(no_polisi), ' ', '') = ?", [$formattedNopol])
+            ->whereNotIn('status', ['CANCEL', 'BATAL'])
+            ->first();
+
+        if ($duplicate) {
+            return response()->json([
+                'success' => false,
+                'message' => "Kendaraan dengan Nopol {$formattedNopol} sudah terdaftar booking pada tanggal {$tanggal}.",
+                'existing_booking' => $this->formatBookingItem($duplicate),
+            ], 409);
+        }
 
         return DB::transaction(function () use (
             $formattedNopol,
@@ -577,6 +633,21 @@ class BookingServiceController extends Controller
                 }
             }
 
+            if (!in_array($status, ['CANCEL', 'BATAL'], true) && $tanggal && $formattedNopol) {
+                $duplicate = DataBooking::where('id', '!=', $booking->id)
+                    ->whereDate('tanggal_booking', $tanggal)
+                    ->whereRaw("REPLACE(UPPER(no_polisi), ' ', '') = ?", [$formattedNopol])
+                    ->whereNotIn('status', ['CANCEL', 'BATAL'])
+                    ->first();
+
+                if ($duplicate) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Kendaraan dengan Nopol {$formattedNopol} sudah terdaftar booking pada tanggal {$tanggal}.",
+                    ], 409);
+                }
+            }
+
             $konsumen = self::syncKonsumenAndPromote([
                 'no_polisi' => $formattedNopol,
                 'nama' => $nama,
@@ -656,11 +727,98 @@ class BookingServiceController extends Controller
         ]);
     }
 
+    private static function extractExplicitUploadedFields($row): array
+    {
+        if (!is_array($row)) {
+            return [];
+        }
+
+        $cleanStr = static function ($val): ?string {
+            if ($val === null) {
+                return null;
+            }
+            $s = trim((string) $val);
+            return ($s !== '' && $s !== '-') ? $s : null;
+        };
+
+        $rawJam = $row['jam_booking'] ?? $row['jam'] ?? null;
+        $rawNama = $cleanStr($row['nama'] ?? null);
+        $rawPhone = $cleanStr($row['phone'] ?? $row['telp'] ?? null);
+        $rawKendaraan = $cleanStr($row['kendaraan'] ?? null);
+        $rawRangka = $cleanStr($row['no_rangka'] ?? $row['rangka'] ?? null);
+        $rawJenis = $cleanStr($row['jenis_service'] ?? $row['jenis'] ?? null);
+        $rawKeluhan = $cleanStr($row['keluhan'] ?? $row['catatan'] ?? null);
+
+        $jam = null;
+        if ($rawJam !== null && trim((string) $rawJam) !== '') {
+            $jam = self::normalizeHour($rawJam);
+        }
+
+        return [
+            'jam_booking' => $jam,
+            'nama' => $rawNama !== null ? mb_substr(strtoupper($rawNama), 0, 150) : null,
+            'phone' => $rawPhone !== null ? mb_substr($rawPhone, 0, 50) : null,
+            'kendaraan' => $rawKendaraan !== null ? mb_substr(strtoupper($rawKendaraan), 0, 150) : null,
+            'no_rangka' => $rawRangka !== null ? mb_substr(strtoupper($rawRangka), 0, 100) : null,
+            'jenis_service' => $rawJenis !== null ? mb_substr($rawJenis, 0, 255) : null,
+            'keluhan' => $rawKeluhan,
+        ];
+    }
+
+    private static function resolveUploadedBookingFields($row, string $spaceless): array
+    {
+        $explicit = self::extractExplicitUploadedFields($row);
+
+        $existingKonsumen = KonsumenBooking::findByNopol($spaceless);
+        $sale = VehicleSale::whereRaw("REPLACE(UPPER(stnk), ' ', '') = ?", [$spaceless])->first();
+
+        $jam = $explicit['jam_booking'] ?? '08:00';
+        $nama = mb_substr(
+            ($explicit['nama'] ?? null)
+                ?: ($existingKonsumen && $existingKonsumen->nama && $existingKonsumen->nama !== '-' ? strtoupper(trim((string) $existingKonsumen->nama)) : null)
+                ?: ($sale && $sale->nama ? strtoupper(trim((string) $sale->nama)) : '-'),
+            0,
+            150
+        );
+        $phone = mb_substr(
+            ($explicit['phone'] ?? null)
+                ?: ($existingKonsumen && $existingKonsumen->phone && $existingKonsumen->phone !== '-' ? trim((string) $existingKonsumen->phone) : null)
+                ?: ($sale && $sale->phone ? trim((string) $sale->phone) : '-'),
+            0,
+            50
+        );
+        $kendaraan = mb_substr(
+            ($explicit['kendaraan'] ?? null)
+                ?: ($existingKonsumen && $existingKonsumen->kendaraan && $existingKonsumen->kendaraan !== '-' ? strtoupper(trim((string) $existingKonsumen->kendaraan)) : null)
+                ?: ($sale && $sale->kendaraan ? strtoupper(trim((string) $sale->kendaraan)) : '-'),
+            0,
+            150
+        );
+        $noRangka = ($explicit['no_rangka'] ?? null) ?: ($existingKonsumen->no_rangka ?? ($sale->no_rangka ?? null));
+        $noRangka = $noRangka ? mb_substr(strtoupper(trim((string) $noRangka)), 0, 100) : null;
+        $jenisService = mb_substr(($explicit['jenis_service'] ?? null) ?: '-', 0, 255);
+        $keluhan = ($explicit['keluhan'] ?? null) ?: '-';
+
+        return [
+            'jam_booking' => $jam,
+            'nama' => $nama,
+            'phone' => $phone,
+            'kendaraan' => $kendaraan,
+            'no_rangka' => $noRangka,
+            'jenis_service' => $jenisService,
+            'keluhan' => $keluhan,
+        ];
+    }
+
     public function uploadKedatangan(Request $request)
     {
         $items = $request->input('data', []);
-        $targetDate = $request->input('tanggal_booking', $request->input('tanggal', Carbon::today()->format('Y-m-d')));
-        $recordedBy = trim((string) $request->input('user_pencatat', $request->input('user', 'Upload Kedatangan')));
+        $targetDate = self::normalizeBookingDate(
+            $request->input('tanggal_booking', $request->input('tanggal')),
+            Carbon::today()->format('Y-m-d')
+        );
+        $rawRecorder = trim((string) $request->input('user_pencatat', $request->input('user', 'Upload Kedatangan')));
+        $recordedBy = mb_substr($rawRecorder !== '' ? $rawRecorder : 'Upload Kedatangan', 0, 100);
 
         if (!is_array($items) || empty($items)) {
             return response()->json([
@@ -670,20 +828,22 @@ class BookingServiceController extends Controller
         }
 
         $updatedCount = 0;
+        $walkInCount = 0;
         $alreadyDatangCount = 0;
-        $notFoundList = [];
+        $seenKeys = [];
 
-        DB::transaction(function () use ($items, $targetDate, $recordedBy, &$updatedCount, &$alreadyDatangCount, &$notFoundList) {
+        DB::transaction(function () use ($items, $targetDate, $recordedBy, &$updatedCount, &$walkInCount, &$alreadyDatangCount, &$seenKeys) {
             foreach ($items as $row) {
                 $rawNopol = is_array($row) ? ($row['no_polisi'] ?? ($row['nopol'] ?? '')) : (string) $row;
-                $rowDate = is_array($row) && !empty($row['tanggal_booking'] ?? $row['tanggal'])
-                    ? ($row['tanggal_booking'] ?? $row['tanggal'])
-                    : $targetDate;
-                $spaceless = KonsumenBooking::formatNopol((string) $rawNopol);
+                $rawRowDate = is_array($row) ? ($row['tanggal_booking'] ?? $row['tanggal'] ?? null) : null;
+                $rowDate = self::normalizeBookingDate($rawRowDate, $targetDate);
+                $spaceless = mb_substr(KonsumenBooking::formatNopol((string) $rawNopol), 0, 30);
 
                 if (!$spaceless) {
                     continue;
                 }
+
+                $explicit = self::extractExplicitUploadedFields($row);
 
                 $booking = DataBooking::whereDate('tanggal_booking', $rowDate)
                     ->whereRaw("REPLACE(UPPER(no_polisi), ' ', '') = ?", [$spaceless])
@@ -701,47 +861,269 @@ class BookingServiceController extends Controller
                         ->first();
                 }
 
-                if (!$booking) {
-                    $notFoundList[] = $spaceless;
+                if ($booking) {
+                    $dataUpdates = [];
+                    foreach (['jam_booking', 'nama', 'phone', 'kendaraan', 'no_rangka', 'jenis_service', 'keluhan'] as $fieldKey) {
+                        if (isset($explicit[$fieldKey]) && $explicit[$fieldKey] !== null) {
+                            $dataUpdates[$fieldKey] = $explicit[$fieldKey];
+                        }
+                    }
+
+                    $konsumen = self::syncKonsumenAndPromote([
+                        'no_polisi' => $spaceless,
+                        'nama' => $explicit['nama'] ?? null,
+                        'phone' => $explicit['phone'] ?? null,
+                        'kendaraan' => $explicit['kendaraan'] ?? null,
+                        'no_rangka' => $explicit['no_rangka'] ?? null,
+                        'overwrite_customer' => true,
+                    ]);
+                    if ($konsumen && $booking->konsumen_booking_id !== $konsumen->id) {
+                        $dataUpdates['konsumen_booking_id'] = $konsumen->id;
+                    }
+
+                    if (in_array($booking->status, ['DATANG', 'WALK IN'], true)) {
+                        $changedFields = [];
+                        foreach ($dataUpdates as $k => $v) {
+                            $currentVal = $k === 'jam_booking'
+                                ? substr((string) $booking->jam_booking, 0, 5)
+                                : $booking->{$k};
+                            if ((string) $currentVal !== (string) $v) {
+                                $changedFields[$k] = $v;
+                            }
+                        }
+
+                        if (empty($changedFields)) {
+                            $alreadyDatangCount++;
+                            continue;
+                        }
+
+                        $booking->update(array_merge($changedFields, [
+                            'user_pencatat' => $recordedBy,
+                        ]));
+
+                        BookingStatusLog::create([
+                            'data_booking_id' => $booking->id,
+                            'no_polisi' => $booking->no_polisi,
+                            'status' => $booking->status,
+                            'status_sebelumnya' => $booking->status,
+                            'tanggal_booking' => $booking->tanggal_booking ? $booking->tanggal_booking->format('Y-m-d') : $rowDate,
+                            'jam_booking' => $booking->jam_booking,
+                            'jenis_service' => $booking->jenis_service,
+                            'keluhan' => $booking->keluhan,
+                            'catatan' => 'Data booking diperbarui otomatis melalui Upload Kedatangan',
+                            'user_pencatat' => $recordedBy,
+                        ]);
+
+                        $updatedCount++;
+                        continue;
+                    }
+
+                    $prevStatus = $booking->status;
+                    $booking->update(array_merge($dataUpdates, [
+                        'status' => 'DATANG',
+                        'user_pencatat' => $recordedBy,
+                    ]));
+
+                    BookingStatusLog::create([
+                        'data_booking_id' => $booking->id,
+                        'no_polisi' => $booking->no_polisi,
+                        'status' => 'DATANG',
+                        'status_sebelumnya' => $prevStatus,
+                        'tanggal_booking' => $booking->tanggal_booking ? $booking->tanggal_booking->format('Y-m-d') : $rowDate,
+                        'jam_booking' => $booking->jam_booking,
+                        'jenis_service' => $booking->jenis_service,
+                        'keluhan' => $booking->keluhan,
+                        'catatan' => !empty($dataUpdates)
+                            ? 'Status kedatangan & data booking diupdate otomatis melalui Upload Kedatangan'
+                            : 'Status kedatangan diupdate otomatis melalui Upload File Kedatangan',
+                        'user_pencatat' => $recordedBy,
+                    ]);
+
+                    $updatedCount++;
                     continue;
                 }
 
-                if ($booking->status === 'DATANG') {
+                $dedupKey = "{$rowDate}|{$spaceless}";
+                if (isset($seenKeys[$dedupKey])) {
                     $alreadyDatangCount++;
                     continue;
                 }
+                $seenKeys[$dedupKey] = true;
 
-                $prevStatus = $booking->status;
-                $booking->update([
-                    'status' => 'DATANG',
+                $fields = self::resolveUploadedBookingFields($row, $spaceless);
+
+                $konsumen = self::syncKonsumenAndPromote([
+                    'no_polisi' => $spaceless,
+                    'nama' => $fields['nama'] !== '-' ? $fields['nama'] : null,
+                    'phone' => $fields['phone'] !== '-' ? $fields['phone'] : null,
+                    'kendaraan' => $fields['kendaraan'] !== '-' ? $fields['kendaraan'] : null,
+                    'no_rangka' => $fields['no_rangka'],
+                    'overwrite_customer' => !empty($explicit['nama']) || !empty($explicit['phone']) || !empty($explicit['kendaraan']) || !empty($explicit['no_rangka']),
+                ]);
+
+                $bookingCode = 'SUN-' . Carbon::now()->format('ymd') . '-' . random_int(100, 999);
+
+                $walkInBooking = DataBooking::create([
+                    'booking_code' => $bookingCode,
+                    'konsumen_booking_id' => $konsumen ? $konsumen->id : null,
+                    'tanggal_booking' => $rowDate,
+                    'jam_booking' => $fields['jam_booking'],
+                    'no_polisi' => $spaceless,
+                    'no_rangka' => $fields['no_rangka'] ?: ($konsumen->no_rangka ?? null),
+                    'nama' => $fields['nama'],
+                    'phone' => $fields['phone'],
+                    'kendaraan' => $fields['kendaraan'],
+                    'jenis_service' => $fields['jenis_service'],
+                    'keluhan' => $fields['keluhan'],
+                    'status' => 'WALK IN',
+                    'sumber' => 'upload_kedatangan',
                     'user_pencatat' => $recordedBy,
                 ]);
+
+                self::syncKonsumenAndPromote(['no_polisi' => $spaceless]);
 
                 BookingStatusLog::create([
-                    'data_booking_id' => $booking->id,
-                    'no_polisi' => $booking->no_polisi,
-                    'status' => 'DATANG',
-                    'status_sebelumnya' => $prevStatus,
-                    'tanggal_booking' => $booking->tanggal_booking ? $booking->tanggal_booking->format('Y-m-d') : $rowDate,
-                    'jam_booking' => $booking->jam_booking,
-                    'jenis_service' => $booking->jenis_service,
-                    'keluhan' => $booking->keluhan,
-                    'catatan' => 'Status kedatangan diupdate otomatis melalui Upload File Kedatangan',
+                    'data_booking_id' => $walkInBooking->id,
+                    'no_polisi' => $spaceless,
+                    'status' => 'WALK IN',
+                    'status_sebelumnya' => null,
+                    'tanggal_booking' => $rowDate,
+                    'jam_booking' => $fields['jam_booking'],
+                    'jenis_service' => $walkInBooking->jenis_service,
+                    'keluhan' => $walkInBooking->keluhan,
+                    'catatan' => 'Kedatangan tanpa booking ditambahkan otomatis melalui Upload Kedatangan (Status: WALK IN)',
                     'user_pencatat' => $recordedBy,
                 ]);
 
-                $updatedCount++;
+                $walkInCount++;
             }
         });
 
+        if ($updatedCount > 0 && $walkInCount > 0) {
+            $message = "Proses selesai: {$updatedCount} booking diupdate menjadi DATANG, {$walkInCount} data baru ditambahkan sebagai WALK IN.";
+        } elseif ($walkInCount > 0) {
+            $message = "Proses selesai: {$walkInCount} data kedatangan baru ditambahkan dengan status WALK IN.";
+        } else {
+            $message = "Proses selesai: {$updatedCount} booking diupdate menjadi DATANG.";
+        }
+
         return response()->json([
             'success' => true,
-            'message' => "Proses selesai: {$updatedCount} booking diupdate menjadi DATANG.",
+            'message' => $message,
             'summary' => [
                 'updated' => $updatedCount,
+                'walk_in' => $walkInCount,
                 'already_datang' => $alreadyDatangCount,
-                'not_found_count' => count($notFoundList),
-                'not_found_nopols' => array_slice($notFoundList, 0, 30),
+            ],
+        ]);
+    }
+
+    public function uploadBooking(Request $request)
+    {
+        $items = $request->input('data', []);
+        $targetDate = self::normalizeBookingDate(
+            $request->input('tanggal_booking', $request->input('tanggal')),
+            Carbon::today()->format('Y-m-d')
+        );
+        $rawRecorder = trim((string) $request->input('user_pencatat', $request->input('user', 'Upload Booking')));
+        $recordedBy = mb_substr($rawRecorder !== '' ? $rawRecorder : 'Upload Booking', 0, 100);
+
+        if (!is_array($items) || empty($items)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data booking kosong atau format tidak valid.',
+            ], 422);
+        }
+
+        $createdCount = 0;
+        $skippedDuplicateCount = 0;
+        $duplicateNopols = [];
+        $seenKeys = [];
+
+        DB::transaction(function () use ($items, $targetDate, $recordedBy, &$createdCount, &$skippedDuplicateCount, &$duplicateNopols, &$seenKeys) {
+            foreach ($items as $row) {
+                $rawNopol = is_array($row) ? ($row['no_polisi'] ?? ($row['nopol'] ?? '')) : (string) $row;
+                $spaceless = mb_substr(KonsumenBooking::formatNopol((string) $rawNopol), 0, 30);
+
+                if (!$spaceless) {
+                    continue;
+                }
+
+                $rawRowDate = is_array($row) ? ($row['tanggal_booking'] ?? $row['tanggal'] ?? null) : null;
+                $rowDate = self::normalizeBookingDate($rawRowDate, $targetDate);
+
+                $dedupKey = "{$rowDate}|{$spaceless}";
+                $existsInDb = DataBooking::whereDate('tanggal_booking', $rowDate)
+                    ->whereRaw("REPLACE(UPPER(no_polisi), ' ', '') = ?", [$spaceless])
+                    ->whereNotIn('status', ['CANCEL', 'BATAL'])
+                    ->exists();
+
+                if (isset($seenKeys[$dedupKey]) || $existsInDb) {
+                    $skippedDuplicateCount++;
+                    $duplicateNopols[] = "{$spaceless} ({$rowDate})";
+                    continue;
+                }
+                $seenKeys[$dedupKey] = true;
+
+                $fields = self::resolveUploadedBookingFields($row, $spaceless);
+
+                $konsumen = self::syncKonsumenAndPromote([
+                    'no_polisi' => $spaceless,
+                    'nama' => $fields['nama'] !== '-' ? $fields['nama'] : null,
+                    'phone' => $fields['phone'] !== '-' ? $fields['phone'] : null,
+                    'kendaraan' => $fields['kendaraan'] !== '-' ? $fields['kendaraan'] : null,
+                    'no_rangka' => $fields['no_rangka'],
+                ]);
+
+                $bookingCode = 'SUN-' . Carbon::now()->format('ymd') . '-' . random_int(100, 999);
+
+                $booking = DataBooking::create([
+                    'booking_code' => $bookingCode,
+                    'konsumen_booking_id' => $konsumen ? $konsumen->id : null,
+                    'tanggal_booking' => $rowDate,
+                    'jam_booking' => $fields['jam_booking'],
+                    'no_polisi' => $spaceless,
+                    'no_rangka' => $fields['no_rangka'] ?: ($konsumen->no_rangka ?? null),
+                    'nama' => $fields['nama'],
+                    'phone' => $fields['phone'],
+                    'kendaraan' => $fields['kendaraan'],
+                    'jenis_service' => $fields['jenis_service'],
+                    'keluhan' => $fields['keluhan'],
+                    'status' => 'REQUEST',
+                    'sumber' => 'upload_booking',
+                    'user_pencatat' => $recordedBy,
+                ]);
+
+                self::syncKonsumenAndPromote(['no_polisi' => $spaceless]);
+
+                BookingStatusLog::create([
+                    'data_booking_id' => $booking->id,
+                    'no_polisi' => $spaceless,
+                    'status' => 'REQUEST',
+                    'status_sebelumnya' => null,
+                    'tanggal_booking' => $rowDate,
+                    'jam_booking' => $fields['jam_booking'],
+                    'jenis_service' => $booking->jenis_service,
+                    'keluhan' => $booking->keluhan,
+                    'catatan' => 'Booking ditambahkan melalui Upload Booking (Status: REQUEST)',
+                    'user_pencatat' => $recordedBy,
+                ]);
+
+                $createdCount++;
+            }
+        });
+
+        $message = $skippedDuplicateCount > 0
+            ? "Proses selesai: {$createdCount} booking ditambahkan (status REQUEST), {$skippedDuplicateCount} dilewati karena duplikat nopol di tanggal yang sama."
+            : "Proses selesai: {$createdCount} booking ditambahkan dengan status REQUEST.";
+
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'summary' => [
+                'created' => $createdCount,
+                'skipped_duplicate' => $skippedDuplicateCount,
+                'duplicate_nopols' => array_slice($duplicateNopols, 0, 30),
             ],
         ]);
     }
@@ -928,6 +1310,10 @@ class BookingServiceController extends Controller
 
         DB::transaction(function () use ($rows, &$matchedSalesCount, &$konsumenUpsertedCount) {
             foreach ($rows as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+
                 $rangka = strtoupper(trim((string) ($row['no_rangka'] ?? $row['rangka'] ?? '')));
                 $rawNopol = trim((string) ($row['no_polisi'] ?? $row['nopol'] ?? $row['stnk'] ?? ''));
 
@@ -940,20 +1326,32 @@ class BookingServiceController extends Controller
                     continue;
                 }
 
+                $rangka = mb_substr($rangka, 0, 100);
+                $formattedNopol = mb_substr($formattedNopol, 0, 30);
+
                 $sale = VehicleSale::whereRaw('UPPER(TRIM(no_rangka)) = ?', [$rangka])->first();
 
-                $nama = !empty($row['nama']) ? strtoupper(trim((string) $row['nama'])) : null;
-                $phone = !empty($row['phone'] ?? $row['telp']) ? trim((string) ($row['phone'] ?? $row['telp'])) : null;
-                $kendaraan = !empty($row['kendaraan']) ? strtoupper(trim((string) $row['kendaraan'])) : null;
+                $rawNama = $row['nama'] ?? null;
+                $nama = ($rawNama !== null && trim((string) $rawNama) !== '') ? strtoupper(trim((string) $rawNama)) : null;
+
+                $rawPhone = $row['phone'] ?? $row['telp'] ?? null;
+                $phone = ($rawPhone !== null && trim((string) $rawPhone) !== '') ? trim((string) $rawPhone) : null;
+
+                $rawKendaraan = $row['kendaraan'] ?? null;
+                $kendaraan = ($rawKendaraan !== null && trim((string) $rawKendaraan) !== '') ? strtoupper(trim((string) $rawKendaraan)) : null;
 
                 if ($sale) {
                     $sale->update(['stnk' => $formattedNopol]);
                     $matchedSalesCount++;
 
-                    $nama = $nama ?: strtoupper(trim((string) $sale->nama));
-                    $phone = $phone ?: trim((string) $sale->phone);
-                    $kendaraan = $kendaraan ?: strtoupper(trim((string) $sale->kendaraan));
+                    $nama = $nama ?: (trim((string) $sale->nama) !== '' ? strtoupper(trim((string) $sale->nama)) : null);
+                    $phone = $phone ?: (trim((string) $sale->phone) !== '' ? trim((string) $sale->phone) : null);
+                    $kendaraan = $kendaraan ?: (trim((string) $sale->kendaraan) !== '' ? strtoupper(trim((string) $sale->kendaraan)) : null);
                 }
+
+                $nama = $nama !== null ? mb_substr($nama, 0, 150) : null;
+                $phone = $phone !== null ? mb_substr($phone, 0, 50) : null;
+                $kendaraan = $kendaraan !== null ? mb_substr($kendaraan, 0, 150) : null;
 
                 $existing = KonsumenBooking::findByNopol($formattedNopol)
                     ?: KonsumenBooking::whereRaw('UPPER(TRIM(no_rangka)) = ?', [$rangka])->first();
@@ -1105,7 +1503,7 @@ class BookingServiceController extends Controller
                 . "Jenis Service : *{$booking->jenis_service}*{$keluhanText}\n\n"
                 . "Mohon datang *tepat waktu* sesuai jadwal karena stall & mekanik sudah kami siapkan.\n\n"
                 . "*Disclaimer:* Pencucian kendaraan mencakup body luar & vacuum interior.\n\n"
-                . "Untuk kemudahan layanan 24/7, {$sapaan} juga dapat menggunakan *SUNNY Assistant Virtual* melalui website resmi kami.\n\n"
+                . "Untuk kemudahan layanan 24/7, {$sapaan} juga dapat menggunakan *SUNNY Assistant Virtual* melalui website resmi kami di https://cssunmotor.com.\n\n"
                 . "Mohon konfirmasi *kedatangan / reschedule / pembatalan* dengan membalas pesan ini ya. Terima kasih.";
         } elseif ($templateType === 'h30') {
             $baseDraft = "{$salam}, mengingatkan kembali bahwa hari ini *{$hari} {$tglFormatted}*, Pukul *{$jam} WIB*, ada jadwal booking service untuk kendaraan {$sapaan} *{$booking->nama}*:\n\n"
@@ -1137,7 +1535,8 @@ class BookingServiceController extends Controller
                 . "• Info Service & Estimasi Biaya\n"
                 . "• Sparepart & Aksesoris\n"
                 . "• Promo & Harga Kendaraan\n"
-                . "• Emergency Service 24 Jam\n\n"
+                . "• Emergency Service 24 Jam\n"
+                . "Kunjungi: https://cssunmotor.com\n\n"
                 . "Jika ada perubahan jadwal atau koreksi data, silakan balas pesan ini. Terima kasih.";
         }
 

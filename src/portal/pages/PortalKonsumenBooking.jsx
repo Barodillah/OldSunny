@@ -113,6 +113,7 @@ function getStatusBadgeClass(status) {
   if (s === 'BOOKING') return 'dbk-status-badge dbk-status-booking'
   if (s === 'UBAH') return 'dbk-status-badge dbk-status-ubah'
   if (s === 'DATANG' || s === 'SELESAI') return 'dbk-status-badge dbk-status-datang'
+  if (s === 'WALK IN' || s === 'WALK-IN' || s === 'WALKIN') return 'dbk-status-badge dbk-status-walkin'
   if (s === 'CANCEL' || s === 'BATAL') return 'dbk-status-badge dbk-status-cancel'
   return 'dbk-status-badge dbk-status-request'
 }

@@ -129,7 +129,8 @@ async function buildKonfirmasiMessage(item) {
   pesan += `• Sparepart & Aksesoris\n`
   pesan += `• Promo & Harga Kendaraan\n`
   pesan += `• Simulasi Kredit\n`
-  pesan += `• Emergency Service\n\n`
+  pesan += `• Emergency Service\n`
+  pesan += `Kunjungi: https://cssunmotor.com\n\n`
   pesan += `Jika ada kesalahan data, silakan balas pesan ini.`
 
   return pesan
@@ -157,7 +158,8 @@ async function buildH1Message(item) {
   pesan += `• Sparepart & Aksesoris\n`
   pesan += `• Promo & Harga Kendaraan\n`
   pesan += `• Simulasi Kredit\n`
-  pesan += `• Emergency Service On Road\n\n`
+  pesan += `• Emergency Service On Road\n`
+  pesan += `Kunjungi: https://cssunmotor.com\n\n`
   pesan += `Mohon konfirmasi *kedatangan / reschedule / pembatalan* dengan membalas pesan ini ya.`
 
   return pesan

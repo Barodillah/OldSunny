@@ -907,6 +907,7 @@ Route::post('/booking/submit', [BookingServiceController::class, 'submitPublicBo
 
 Route::get('/portal/bookings', [BookingServiceController::class, 'indexBookings']);
 Route::post('/portal/bookings', [BookingServiceController::class, 'storeBooking']);
+Route::post('/portal/bookings/upload-booking', [BookingServiceController::class, 'uploadBooking']);
 Route::post('/portal/bookings/upload-kedatangan', [BookingServiceController::class, 'uploadKedatangan']);
 Route::get('/portal/bookings/{id}', [BookingServiceController::class, 'showBooking']);
 Route::post('/portal/bookings/{id}/ai-whatsapp', [BookingServiceController::class, 'generateBookingAiWhatsapp']);
@@ -942,6 +943,28 @@ Route::get('/portal/ssi/list', [NpsSsiController::class, 'ssiList']);
 Route::post('/portal/ssi/upload', [NpsSsiController::class, 'ssiUpload']);
 
 Route::get('/portal/sales-rate', [SalesRateController::class, 'index']);
+
+/*
+|--------------------------------------------------------------------------
+| Portal Tools: PDCA Generator & PDCA Tracker Routes
+|--------------------------------------------------------------------------
+*/
+use App\Http\Controllers\PdcaController;
+
+Route::get('/portal/pdca/portal-summary', [PdcaController::class, 'portalSummary']);
+Route::post('/portal/pdca/ai/suggest-problems', [PdcaController::class, 'suggestProblems']);
+Route::post('/portal/pdca/ai/clarify', [PdcaController::class, 'clarify']);
+Route::post('/portal/pdca/ai/suggest-why', [PdcaController::class, 'suggestWhy']);
+Route::post('/portal/pdca/ai/analyze-rca', [PdcaController::class, 'analyzeRca']);
+Route::post('/portal/pdca/ai/suggest-plan', [PdcaController::class, 'suggestPlan']);
+
+Route::get('/portal/pdca/projects', [PdcaController::class, 'index']);
+Route::get('/portal/pdca/projects/{id}', [PdcaController::class, 'show']);
+Route::post('/portal/pdca/projects', [PdcaController::class, 'store']);
+Route::put('/portal/pdca/projects/{id}', [PdcaController::class, 'update']);
+Route::delete('/portal/pdca/projects/{id}', [PdcaController::class, 'destroy']);
+Route::patch('/portal/pdca/projects/{projectId}/actions/{actionId}', [PdcaController::class, 'updateAction']);
+Route::post('/portal/pdca/projects/{id}/evaluate', [PdcaController::class, 'evaluate']);
 
 
 

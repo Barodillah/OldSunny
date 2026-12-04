@@ -4,6 +4,7 @@ import {
   HiOutlineCalendarDays,
   HiOutlineChevronLeft,
   HiOutlineChevronRight,
+  HiOutlineChevronDown,
   HiOutlinePlus,
   HiOutlineMagnifyingGlass,
   HiOutlineArrowUpTray,
@@ -80,6 +81,89 @@ function formatNopolClean(raw) {
   return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
 
+function normalizeExcelDate(val, fallbackIso) {
+  if (val === undefined || val === null || val === '') return fallbackIso
+  if (typeof val === 'number' && val > 20000 && val < 80000) {
+    const parsed = XLSX.SSF?.parse_date_code?.(val)
+    if (parsed && parsed.y && parsed.m && parsed.d) {
+      return `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`
+    }
+  }
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const y = val.getFullYear()
+    const m = String(val.getMonth() + 1).padStart(2, '0')
+    const d = String(val.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  }
+  const str = String(val).trim()
+  if (!str) return fallbackIso
+  const isoMatch = str.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/)
+  if (isoMatch) {
+    return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`
+  }
+  const dmyMatch = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/)
+  if (dmyMatch) {
+    return `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`
+  }
+  const dt = new Date(str)
+  if (!Number.isNaN(dt.getTime())) {
+    const y = dt.getFullYear()
+    const m = String(dt.getMonth() + 1).padStart(2, '0')
+    const d = String(dt.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  }
+  return fallbackIso
+}
+
+const BOOKING_UPLOAD_HEADERS = [
+  'Tanggal',
+  'Jam',
+  'No Polisi',
+  'No Rangka',
+  'Nama',
+  'No Telepon',
+  'Kendaraan',
+  'Jenis Service',
+  'Keluhan'
+]
+
+function normalizeExcelTime(val, fallback = '08:00') {
+  if (val === undefined || val === null || val === '') return fallback
+  if (typeof val === 'number' && val >= 0 && val < 1) {
+    const totalMinutes = Math.round(val * 24 * 60)
+    const hh = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0')
+    const mm = String(totalMinutes % 60).padStart(2, '0')
+    return `${hh}:${mm}`
+  }
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const hh = String(val.getHours()).padStart(2, '0')
+    const mm = String(val.getMinutes()).padStart(2, '0')
+    return `${hh}:${mm}`
+  }
+  const clean = String(val).trim().replace(/\./g, ':')
+  if (!clean) return fallback
+  const match = clean.match(/^(\d{1,2}):(\d{2})/)
+  if (match) {
+    return `${String(match[1]).padStart(2, '0')}:${match[2]}`
+  }
+  const hourOnly = clean.match(/^(\d{1,2})$/)
+  if (hourOnly) {
+    return `${String(hourOnly[1]).padStart(2, '0')}:00`
+  }
+  return fallback
+}
+
+function normalizeExcelPhone(val) {
+  if (val === undefined || val === null || val === '') return ''
+  const raw = String(val).trim()
+  if (!raw || raw === '-') return ''
+  const digitsOnly = raw.replace(/\D/g, '')
+  if (/^8\d{8,12}$/.test(digitsOnly) && !raw.startsWith('+')) {
+    return `0${digitsOnly}`
+  }
+  return raw
+}
+
 function getTodayIso() {
   const now = new Date()
   const y = now.getFullYear()
@@ -114,6 +198,7 @@ function getStatusBadgeClass(status) {
   if (s === 'BOOKING') return 'dbk-status-badge dbk-status-booking'
   if (s === 'UBAH' || s === 'EDIT') return 'dbk-status-badge dbk-status-ubah'
   if (s === 'DATANG' || s === 'SELESAI') return 'dbk-status-badge dbk-status-datang'
+  if (s === 'WALK IN' || s === 'WALK-IN' || s === 'WALKIN') return 'dbk-status-badge dbk-status-walkin'
   if (s === 'CANCEL' || s === 'BATAL') return 'dbk-status-badge dbk-status-cancel'
   return 'dbk-status-badge dbk-status-request'
 }
@@ -322,10 +407,13 @@ export default function PortalDataBooking() {
   const [deleteConfirmId, setDeleteConfirmId] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
+  const [isUploadMenuOpen, setIsUploadMenuOpen] = useState(false)
+  const [uploadMode, setUploadMode] = useState('kedatangan')
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [uploadRows, setUploadRows] = useState([])
   const [uploadFileName, setUploadFileName] = useState('')
   const [isUploading, setIsUploading] = useState(false)
+  const uploadMenuRef = useRef(null)
   const fileInputRef = useRef(null)
 
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' })
@@ -342,9 +430,22 @@ export default function PortalDataBooking() {
       if (datePickerRef.current && !datePickerRef.current.contains(e.target)) {
         setShowDatePicker(false)
       }
+      if (uploadMenuRef.current && !uploadMenuRef.current.contains(e.target)) {
+        setIsUploadMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowDatePicker(false)
+        setIsUploadMenuOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [])
 
   const fetchBookings = useCallback(async () => {
@@ -744,6 +845,17 @@ export default function PortalDataBooking() {
     return () => clearTimeout(timer)
   }, [searchInput, isSearchOpen])
 
+  const openUploadModal = (mode) => {
+    setUploadMode(mode)
+    setIsUploadMenuOpen(false)
+    setUploadRows([])
+    setUploadFileName('')
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+    setIsUploadModalOpen(true)
+  }
+
   const handleFileUploadSelect = (file) => {
     if (!file) return
     setUploadFileName(file.name)
@@ -755,15 +867,65 @@ export default function PortalDataBooking() {
         const ws = wb.Sheets[wb.SheetNames[0]]
         const rawJson = XLSX.utils.sheet_to_json(ws, { defval: '' })
         const extracted = []
+        const seenInFile = new Set()
+
         rawJson.forEach((row) => {
           const keys = Object.keys(row)
-          const nopolKey = keys.find((k) => /nopol|polisi|plat|stnk|no_pol/i.test(k)) || keys[0]
           const dateKey = keys.find((k) => /tanggal|tgl|date/i.test(k))
-          const rawNopol = formatNopolClean(row[nopolKey] || '')
+          const jamKey = keys.find((k) => /^jam|waktu|time/i.test(k.trim()))
+          let nopolKey = keys.find((k) => /no\.?\s*pol|nopol|polisi|plat|stnk/i.test(k))
+          if (!nopolKey && keys.length === 1 && keys[0] !== dateKey) {
+            nopolKey = keys[0]
+          }
+          const rangkaKey = keys.find((k) => /rangka|vin|chassis/i.test(k))
+          const namaKey = keys.find((k) => /nama|customer|pelanggan|konsumen/i.test(k))
+          const phoneKey = keys.find((k) => /telp|telepon|phone|hp|handphone|wa|whatsapp/i.test(k))
+          const kendaraanKey = keys.find((k) => /kendaraan|mobil|model|merk|tipe|unit/i.test(k))
+          const jenisKey = keys.find((k) => /jenis|service|servis|pekerjaan/i.test(k))
+          const keluhanKey = keys.find((k) => /keluhan|catatan|note|keterangan/i.test(k))
+
+          const rawNopol = nopolKey ? formatNopolClean(row[nopolKey] || '') : ''
           if (rawNopol && rawNopol.length >= 3 && !/^(NOPOL|NOPOLISI|PLAT)$/i.test(rawNopol)) {
+            const normalizedDate =
+              dateKey && row[dateKey] !== ''
+                ? normalizeExcelDate(row[dateKey], currentDate)
+                : currentDate
+            const dedupKey = `${normalizedDate}|${rawNopol}`
+            const isDuplicateInFile = seenInFile.has(dedupKey)
+            seenInFile.add(dedupKey)
+
             extracted.push({
+              tanggal_booking: normalizedDate,
+              jam_booking:
+                jamKey && row[jamKey] !== ''
+                  ? normalizeExcelTime(row[jamKey], '')
+                  : '',
               no_polisi: rawNopol,
-              tanggal_booking: dateKey && row[dateKey] ? String(row[dateKey]).trim() : currentDate
+              no_rangka:
+                rangkaKey && row[rangkaKey] !== ''
+                  ? String(row[rangkaKey]).trim().toUpperCase()
+                  : '',
+              nama:
+                namaKey && row[namaKey] !== ''
+                  ? String(row[namaKey]).trim().toUpperCase()
+                  : '',
+              phone:
+                phoneKey && row[phoneKey] !== ''
+                  ? normalizeExcelPhone(row[phoneKey])
+                  : '',
+              kendaraan:
+                kendaraanKey && row[kendaraanKey] !== ''
+                  ? String(row[kendaraanKey]).trim().toUpperCase()
+                  : '',
+              jenis_service:
+                jenisKey && row[jenisKey] !== ''
+                  ? String(row[jenisKey]).trim()
+                  : '',
+              keluhan:
+                keluhanKey && row[keluhanKey] !== ''
+                  ? String(row[keluhanKey]).trim()
+                  : '',
+              isDuplicateInFile
             })
           }
         })
@@ -775,28 +937,70 @@ export default function PortalDataBooking() {
     reader.readAsBinaryString(file)
   }
 
-  const handleDownloadKedatanganTemplate = () => {
+  const handleDownloadUploadTemplate = () => {
     const sample = [
-      { 'No Polisi': 'B1234XYZ', Tanggal: currentDate },
-      { 'No Polisi': 'B8899KLM', Tanggal: currentDate }
+      {
+        Tanggal: currentDate,
+        Jam: '08:00',
+        'No Polisi': 'B1234XYZ',
+        'No Rangka': 'MK2NCWPARNJ001234',
+        Nama: 'BUDI SANTOSO',
+        'No Telepon': '081234567890',
+        Kendaraan: 'MITSUBISHI NEW XPANDER',
+        'Jenis Service': '10.000 KM',
+        Keluhan: 'Ganti oli dan cek rem'
+      },
+      {
+        Tanggal: currentDate,
+        Jam: '09:00',
+        'No Polisi': 'B8899KLM',
+        'No Rangka': 'MMBGUKL10NH005678',
+        Nama: 'SITI AMINAH',
+        'No Telepon': '081398765432',
+        Kendaraan: 'MITSUBISHI PAJERO SPORT',
+        'Jenis Service': 'Servis Berkala',
+        Keluhan: '-'
+      }
     ]
-    const ws = XLSX.utils.json_to_sheet(sample)
+    const ws = XLSX.utils.json_to_sheet(sample, { header: BOOKING_UPLOAD_HEADERS })
+    ws['!cols'] = [
+      { wch: 13 },
+      { wch: 8 },
+      { wch: 13 },
+      { wch: 22 },
+      { wch: 22 },
+      { wch: 16 },
+      { wch: 26 },
+      { wch: 16 },
+      { wch: 28 }
+    ]
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, 'Template Kedatangan')
-    XLSX.writeFile(wb, `Template_Kedatangan_${currentDate}.xlsx`)
+    const isBookingMode = uploadMode === 'booking'
+    XLSX.utils.book_append_sheet(wb, ws, isBookingMode ? 'Template Booking' : 'Template Kedatangan')
+    XLSX.writeFile(wb, `${isBookingMode ? 'Template_Booking' : 'Template_Kedatangan'}_${currentDate}.xlsx`)
   }
 
-  const handleSubmitUploadKedatangan = async () => {
+  const uploadInFileDuplicateCount = useMemo(() => {
+    if (uploadMode !== 'booking' || uploadRows.length === 0) return 0
+    return uploadRows.filter((r) => r.isDuplicateInFile).length
+  }, [uploadMode, uploadRows])
+
+  const handleSubmitUpload = async () => {
     if (uploadRows.length === 0) return
     setIsUploading(true)
+    const endpoint =
+      uploadMode === 'booking'
+        ? `${API_BASE_URL}/portal/bookings/upload-booking`
+        : `${API_BASE_URL}/portal/bookings/upload-kedatangan`
+    const payloadRows = uploadRows.map(({ isDuplicateInFile: _dup, ...row }) => row)
     try {
-      const res = await fetch(`${API_BASE_URL}/portal/bookings/upload-kedatangan`, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           tanggal: currentDate,
           user: currentUserName,
-          data: uploadRows
+          data: payloadRows
         })
       })
       const json = await res.json()
@@ -804,7 +1008,7 @@ export default function PortalDataBooking() {
         setIsUploadModalOpen(false)
         setUploadRows([])
         setUploadFileName('')
-        showToast(json.message || 'Kedatangan berhasil diupdate')
+        showToast(json.message || (uploadMode === 'booking' ? 'Data booking berhasil diunggah' : 'Kedatangan berhasil diupdate'))
         window.dispatchEvent(new Event('wa-followup-updated'))
         fetchBookings()
       } else {
@@ -903,18 +1107,59 @@ export default function PortalDataBooking() {
           </div>
 
           <div className="dbk-action-buttons">
-            <button
-              type="button"
-              onClick={() => {
-                setUploadRows([])
-                setUploadFileName('')
-                setIsUploadModalOpen(true)
-              }}
-              className="dbk-btn dbk-btn-green"
-            >
-              <HiOutlineArrowUpTray size={15} />
-              <span>Upload Kedatangan</span>
-            </button>
+            <div className="dbk-dropdown-wrap" ref={uploadMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsUploadMenuOpen((prev) => !prev)}
+                className="dbk-btn dbk-btn-green"
+                aria-expanded={isUploadMenuOpen}
+                aria-haspopup="menu"
+              >
+                <HiOutlineArrowUpTray size={15} />
+                <span>Upload Data</span>
+                <HiOutlineChevronDown
+                  size={14}
+                  className={`dbk-dropdown-chevron ${isUploadMenuOpen ? 'is-open' : ''}`}
+                />
+              </button>
+
+              {isUploadMenuOpen && (
+                <div className="dbk-dropdown-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="dbk-dropdown-item"
+                    onClick={() => openUploadModal('booking')}
+                  >
+                    <span className="dbk-dropdown-item-icon is-red">
+                      <HiOutlineCalendarDays size={16} />
+                    </span>
+                    <span className="dbk-dropdown-item-body">
+                      <span className="dbk-dropdown-item-title">Upload Booking</span>
+                      <span className="dbk-dropdown-item-desc">
+                        Tambah data booking dengan status REQUEST
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="dbk-dropdown-item"
+                    onClick={() => openUploadModal('kedatangan')}
+                  >
+                    <span className="dbk-dropdown-item-icon is-green">
+                      <HiOutlineCheck size={16} />
+                    </span>
+                    <span className="dbk-dropdown-item-body">
+                      <span className="dbk-dropdown-item-title">Upload Kedatangan</span>
+                      <span className="dbk-dropdown-item-desc">
+                        Update jadi DATANG, atau WALK IN jika belum ada
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -995,7 +1240,7 @@ export default function PortalDataBooking() {
                   </div>
 
                   <div>
-                    <span className="dbk-service-pill">{jenisVal}</span>
+                    <span className="dbk-service-pill">{jenisVal || '-'}</span>
                   </div>
 
                   <div className="dbk-status-wrap">
@@ -1728,9 +1973,14 @@ export default function PortalDataBooking() {
 
       {isUploadModalOpen && (
         <div className="dbk-modal-backdrop" onClick={() => setIsUploadModalOpen(false)}>
-          <div className="dbk-modal-box" onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`dbk-modal-box ${uploadRows.length > 0 ? 'is-xl' : 'is-lg'}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="dbk-modal-top">
-              <h3>Upload Kedatangan Servis</h3>
+              <h3>
+                {uploadMode === 'booking' ? 'Upload Data Booking' : 'Upload Kedatangan Servis'}
+              </h3>
               <button
                 type="button"
                 className="dbk-modal-close-btn"
@@ -1753,16 +2003,25 @@ export default function PortalDataBooking() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#14532d' }}>Download Template Excel</div>
-                  <div style={{ fontSize: 11.5, color: '#15803d' }}>
-                    Gunakan kolom No Polisi untuk menandai kedatangan tanggal {formatDateShortId(currentDate)}.
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#14532d' }}>
+                    Download Template Excel
+                  </div>
+                  <div style={{ fontSize: 11.5, color: '#15803d', lineHeight: 1.45, marginTop: 2 }}>
+                    <div>
+                      Kolom: Tanggal, Jam, No Polisi, No Rangka (opsional), Nama, No Telepon, Kendaraan, Jenis Service (opsional), Keluhan (opsional).
+                    </div>
+                    <div>
+                      {uploadMode === 'booking'
+                        ? 'Data ditambahkan dengan status REQUEST; duplikat No Polisi pada tanggal yang sama dilewati.'
+                        : 'Booking yang cocok diupdate menjadi DATANG beserta pembaruan data dari file; jika belum ada di data booking, otomatis ditambahkan dengan status WALK IN.'}
+                    </div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={handleDownloadKedatanganTemplate}
+                  onClick={handleDownloadUploadTemplate}
                   className="dbk-btn dbk-btn-white"
-                  style={{ height: 34, fontSize: 12 }}
+                  style={{ height: 34, fontSize: 12, flexShrink: 0 }}
                 >
                   <HiOutlineArrowDownTray size={14} />
                   <span>Unduh</span>
@@ -1779,7 +2038,7 @@ export default function PortalDataBooking() {
                 }}
                 style={{
                   border: '2px dashed #d1d5db',
-                  padding: '32px 20px',
+                  padding: '26px 20px',
                   textAlign: 'center',
                   backgroundColor: '#f9fafb',
                   cursor: 'pointer'
@@ -1801,14 +2060,64 @@ export default function PortalDataBooking() {
               {uploadRows.length > 0 && (
                 <div>
                   <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>
-                    Preview No. Polisi Terbaca ({uploadRows.length} kendaraan):
+                    Preview Data Terbaca ({uploadRows.length} baris):
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 140, overflowY: 'auto' }}>
-                    {uploadRows.map((r, i) => (
-                      <span key={i} className="kbk-nopol-tag">
-                        {r.no_polisi}
-                      </span>
-                    ))}
+                  {uploadInFileDuplicateCount > 0 && (
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: '#b45309',
+                        backgroundColor: '#fffbeb',
+                        border: '1px solid #fde68a',
+                        padding: '6px 10px',
+                        borderRadius: 6,
+                        marginBottom: 8
+                      }}
+                    >
+                      {uploadInFileDuplicateCount} baris duplikat nopol di tanggal yang sama dalam file akan otomatis dilewati.
+                    </div>
+                  )}
+                  <div className="dbk-upload-preview-wrap">
+                    <table className="dbk-upload-preview-table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Tanggal</th>
+                          <th>Jam</th>
+                          <th>No Polisi</th>
+                          <th>Nama</th>
+                          <th>No Telepon</th>
+                          <th>Kendaraan</th>
+                          <th>No Rangka</th>
+                          <th>Jenis Service</th>
+                          <th>Keluhan</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {uploadRows.map((r, i) => (
+                          <tr
+                            key={`${r.no_polisi}-${r.tanggal_booking}-${i}`}
+                            className={uploadMode === 'booking' && r.isDuplicateInFile ? 'is-dup-row' : ''}
+                          >
+                            <td>{i + 1}</td>
+                            <td style={{ whiteSpace: 'nowrap' }}>{r.tanggal_booking}</td>
+                            <td style={{ whiteSpace: 'nowrap' }}>{r.jam_booking || (uploadMode === 'booking' ? '08:00' : '-')}</td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <span className="dbk-preview-nopol">{r.no_polisi}</span>
+                              {uploadMode === 'booking' && r.isDuplicateInFile && (
+                                <span className="dbk-dup-badge">Duplikat</span>
+                              )}
+                            </td>
+                            <td>{r.nama || '-'}</td>
+                            <td style={{ whiteSpace: 'nowrap' }}>{r.phone || '-'}</td>
+                            <td>{r.kendaraan || '-'}</td>
+                            <td style={{ fontFamily: 'monospace' }}>{r.no_rangka || '-'}</td>
+                            <td>{r.jenis_service || '-'}</td>
+                            <td>{r.keluhan || '-'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               )}
@@ -1825,10 +2134,14 @@ export default function PortalDataBooking() {
               <button
                 type="button"
                 disabled={uploadRows.length === 0 || isUploading}
-                onClick={handleSubmitUploadKedatangan}
+                onClick={handleSubmitUpload}
                 className="dbk-btn dbk-btn-green"
               >
-                {isUploading ? 'Memproses...' : `Proses (${uploadRows.length})`}
+                {isUploading
+                  ? 'Memproses...'
+                  : uploadMode === 'booking'
+                    ? `Upload Booking (${uploadRows.length})`
+                    : `Proses (${uploadRows.length})`}
               </button>
             </div>
           </div>

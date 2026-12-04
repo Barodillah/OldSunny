@@ -16,7 +16,8 @@ import {
   HiOutlineBookOpen,
   HiOutlineNewspaper,
   HiOutlineClock,
-  HiOutlineWrenchScrewdriver
+  HiOutlineWrenchScrewdriver,
+  HiOutlineCog6Tooth
 } from 'react-icons/hi2'
 import { RiCarLine, RiWhatsappLine } from 'react-icons/ri'
 import './PortalLayout.css'
@@ -234,6 +235,9 @@ export default function PortalLayout() {
   const isBookingActive = location.pathname.startsWith('/portal/booking')
   const [isBookingSubmenuOpen, setIsBookingSubmenuOpen] = useState(false)
 
+  const isToolsActive = location.pathname.startsWith('/portal/tools')
+  const [isToolsSubmenuOpen, setIsToolsSubmenuOpen] = useState(false)
+
   // Auto-close leads submenu when navigating away from portal leads
   useEffect(() => {
     if (location.pathname.startsWith('/portal/leads')) {
@@ -278,6 +282,15 @@ export default function PortalLayout() {
     }
   }, [location.pathname])
 
+  // Auto-close tools submenu when navigating away from portal tools
+  useEffect(() => {
+    if (location.pathname.startsWith('/portal/tools')) {
+      setIsToolsSubmenuOpen(true)
+    } else {
+      setIsToolsSubmenuOpen(false)
+    }
+  }, [location.pathname])
+
   const BOOKING_SUBMENU = [
     { label: 'Data Booking', path: '/portal/booking/data' },
     { label: 'Konsumen Booking', path: '/portal/booking/konsumen' },
@@ -315,6 +328,12 @@ export default function PortalLayout() {
     { label: 'Service Data', path: '/portal/knowledge/service-data' },
   ]
 
+  const TOOLS_SUBMENU = [
+    { label: 'PDCA Generator', path: '/portal/tools/pdca-generator' },
+    { label: 'PDCA Tracker', path: '/portal/tools/pdca-tracker' },
+    { label: 'NPS Calculator', path: '/portal/tools/nps-calculator' },
+  ]
+
   // Redirect to login if not authenticated
   if (!isAuthenticated) {
     return <Navigate to="/portal/login" state={{ from: location }} replace />
@@ -346,6 +365,9 @@ export default function PortalLayout() {
     if (location.pathname.includes('/booking/data')) return 'Booking Service - Data Booking'
     if (location.pathname.includes('/booking/konsumen')) return 'Booking Service - Konsumen Booking'
     if (location.pathname.includes('/whatsapp')) return 'Panel Whatsapp Follow-Up'
+    if (location.pathname.includes('/tools/pdca-generator')) return 'Tools - PDCA Generator'
+    if (location.pathname.includes('/tools/pdca-tracker')) return 'Tools - PDCA Tracker'
+    if (location.pathname.includes('/tools/nps-calculator')) return 'Tools - NPS Calculator'
     if (location.pathname.includes('/leads')) return 'Manajemen Leads (Sunny AI)'
     if (location.pathname.includes('/users')) return 'Manajemen Pengguna'
     if (location.pathname.includes('/chat-history')) return 'Riwayat Chat (Sunny AI)'
@@ -568,47 +590,6 @@ export default function PortalLayout() {
                 )}
               </li>
 
-              {/* Public Knowledge Dropdown Submenu */}
-              <li className={`portal-nav-group ${isKnowledgeActive ? 'has-active-child' : ''}`}>
-                <button
-                  type="button"
-                  className={`portal-nav-parent-row ${isKnowledgeActive ? 'is-active' : ''}`}
-                  onClick={() => setIsKnowledgeSubmenuOpen(prev => !prev)}
-                  aria-expanded={isKnowledgeSubmenuOpen}
-                  aria-label="Buka atau Tutup Submenu Public Knowledge"
-                >
-                  <div className="portal-nav-parent-label">
-                    <HiOutlineBookOpen size={19} className="nav-item-icon" />
-                    <span>Public Knowledge</span>
-                  </div>
-
-                  <span className={`portal-nav-toggle-icon ${isKnowledgeSubmenuOpen ? 'is-open' : ''}`}>
-                    <HiOutlineChevronDown size={14} />
-                  </span>
-                </button>
-
-                {isKnowledgeSubmenuOpen && (
-                  <ul className="portal-subnav-list">
-                    {PUBLIC_KNOWLEDGE_SUBMENU.map((sub) => {
-                      const isSubActive = location.pathname === sub.path
-
-                      return (
-                        <li key={sub.path}>
-                          <Link
-                            to={sub.path}
-                            className={`portal-subnav-item ${isSubActive ? 'is-active' : ''}`}
-                            onClick={() => setIsMobileSidebarOpen(false)}
-                          >
-                            <span className="subnav-indicator-dot" />
-                            <span className="subnav-item-label">{sub.label}</span>
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </li>
-
               {/* Artikel (Single Nav Link) */}
               <li>
                 <NavLink
@@ -681,6 +662,88 @@ export default function PortalLayout() {
                     </span>
                   )}
                 </NavLink>
+              </li>
+
+              {/* Tools Dropdown Submenu */}
+              <li className={`portal-nav-group ${isToolsActive ? 'has-active-child' : ''}`}>
+                <button
+                  type="button"
+                  className={`portal-nav-parent-row ${isToolsActive ? 'is-active' : ''}`}
+                  onClick={() => setIsToolsSubmenuOpen(prev => !prev)}
+                  aria-expanded={isToolsSubmenuOpen}
+                  aria-label="Buka atau Tutup Submenu Tools"
+                >
+                  <div className="portal-nav-parent-label">
+                    <HiOutlineCog6Tooth size={19} className="nav-item-icon" />
+                    <span>Tools</span>
+                  </div>
+
+                  <span className={`portal-nav-toggle-icon ${isToolsSubmenuOpen ? 'is-open' : ''}`}>
+                    <HiOutlineChevronDown size={14} />
+                  </span>
+                </button>
+
+                {isToolsSubmenuOpen && (
+                  <ul className="portal-subnav-list">
+                    {TOOLS_SUBMENU.map((sub) => {
+                      const isSubActive = location.pathname === sub.path
+
+                      return (
+                        <li key={sub.path}>
+                          <Link
+                            to={sub.path}
+                            className={`portal-subnav-item ${isSubActive ? 'is-active' : ''}`}
+                            onClick={() => setIsMobileSidebarOpen(false)}
+                          >
+                            <span className="subnav-indicator-dot" />
+                            <span className="subnav-item-label">{sub.label}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </li>
+
+              {/* Public Knowledge Dropdown Submenu */}
+              <li className={`portal-nav-group ${isKnowledgeActive ? 'has-active-child' : ''}`}>
+                <button
+                  type="button"
+                  className={`portal-nav-parent-row ${isKnowledgeActive ? 'is-active' : ''}`}
+                  onClick={() => setIsKnowledgeSubmenuOpen(prev => !prev)}
+                  aria-expanded={isKnowledgeSubmenuOpen}
+                  aria-label="Buka atau Tutup Submenu Public Knowledge"
+                >
+                  <div className="portal-nav-parent-label">
+                    <HiOutlineBookOpen size={19} className="nav-item-icon" />
+                    <span>Public Knowledge</span>
+                  </div>
+
+                  <span className={`portal-nav-toggle-icon ${isKnowledgeSubmenuOpen ? 'is-open' : ''}`}>
+                    <HiOutlineChevronDown size={14} />
+                  </span>
+                </button>
+
+                {isKnowledgeSubmenuOpen && (
+                  <ul className="portal-subnav-list">
+                    {PUBLIC_KNOWLEDGE_SUBMENU.map((sub) => {
+                      const isSubActive = location.pathname === sub.path
+
+                      return (
+                        <li key={sub.path}>
+                          <Link
+                            to={sub.path}
+                            className={`portal-subnav-item ${isSubActive ? 'is-active' : ''}`}
+                            onClick={() => setIsMobileSidebarOpen(false)}
+                          >
+                            <span className="subnav-indicator-dot" />
+                            <span className="subnav-item-label">{sub.label}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
               </li>
 
               {/* Users Menu - Hanya untuk Admin dan Superadmin */}

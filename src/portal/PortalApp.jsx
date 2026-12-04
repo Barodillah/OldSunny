@@ -25,6 +25,9 @@ import PortalNpsSsi from './pages/PortalNpsSsi.jsx'
 import PortalDataBooking from './pages/PortalDataBooking.jsx'
 import PortalKonsumenBooking from './pages/PortalKonsumenBooking.jsx'
 import PortalWhatsapp from './pages/PortalWhatsapp.jsx'
+import PortalNpsCalculator from './pages/PortalNpsCalculator.jsx'
+import PortalPdcaGenerator from './pages/PortalPdcaGenerator.jsx'
+import PortalPdcaTracker from './pages/PortalPdcaTracker.jsx'
 import Forbidden from '../pages/Forbidden.jsx'
 import NotFound from '../pages/NotFound.jsx'
 
@@ -63,6 +66,10 @@ export default function PortalApp() {
           <Route path="sales/sales-rate" element={<PortalSalesRate />} />
           <Route path="sales-rate" element={<PortalSalesRate />} />
           <Route path="whatsapp" element={<PortalWhatsapp />} />
+          <Route path="tools" element={<Navigate to="/portal/tools/pdca-generator" replace />} />
+          <Route path="tools/pdca-generator" element={<PortalPdcaGenerator />} />
+          <Route path="tools/pdca-tracker" element={<PortalPdcaTracker />} />
+          <Route path="tools/nps-calculator" element={<PortalNpsCalculator />} />
           <Route path="users" element={<PortalUsers />} />
           <Route path="profile" element={<PortalProfile />} />
         </Route>
